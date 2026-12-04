@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { SITE } from "@/lib/site";
+import { CATEGORIES } from "@/lib/products";
+
+export default function Footer() {
+  const [email, setEmail] = useState("");
+  const [done, setDone] = useState(false);
+  return (
+    <footer className="relative mt-10 overflow-hidden bg-maroon text-ivory">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-[url('/textures/border-temple.jpg')] bg-[length:auto_100%] bg-repeat-x opacity-90" />
+      <div className="mx-auto max-w-[1400px] px-6 pb-10 pt-20 sm:px-10">
+        <div className="grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="font-display text-5xl uppercase tracking-[0.3em] text-gold">{SITE.name}</p>
+            <p className="mt-2 text-[10px] uppercase tracking-[0.4em] text-ivory/60">{SITE.established}</p>
+            <p className="mt-6 max-w-md font-display text-2xl italic leading-snug text-ivory/90">
+              Six yards of memory, woven by hands that learned from their mothers.
+            </p>
+            <form
+              className="mt-8 flex max-w-md items-center gap-2 rounded-full border border-ivory/20 bg-white/5 p-1.5 pl-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (/\S+@\S+\.\S+/.test(email)) setDone(true);
+              }}
+            >
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={done ? "Welcome to the house ✦" : "Your email for new weaves"}
+                className="flex-1 bg-transparent text-sm text-ivory outline-none placeholder:text-ivory/45"
+                disabled={done}
+              />
+              <button type="submit" className="rounded-full bg-gold px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-ink transition hover:bg-ivory">
+                {done ? "Joined" : "Join"}
+              </button>
+            </form>
+          </div>
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <p className="eyebrow !text-gold">Collections</p>
+              <ul className="mt-5 space-y-3 text-sm text-ivory/75">
+                {CATEGORIES.map((c) => (
+                  <li key={c.slug}>
+                    <Link className="link-underline hover:text-ivory" href={`/collections/${c.slug}`}>
+                      {c.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="eyebrow !text-gold">Care</p>
+              <ul className="mt-5 space-y-3 text-sm text-ivory/75">
+                <li>
+                  <Link className="link-underline hover:text-ivory" href="/track-order">
+                    Track your order
+                  </Link>
+                </li>
+                <li>
+                  <Link className="link-underline hover:text-ivory" href="/cart">
+                    Your bag
+                  </Link>
+                </li>
+                <li>
+                  <Link className="link-underline hover:text-ivory" href="/wishlist">
+                    Wishlist
+                  </Link>
+                </li>
+                <li>Shipping in 3–7 days</li>
+                <li>{SITE.returnDays}-day easy returns</li>
+              </ul>
+            </div>
+            <div>
+              <p className="eyebrow !text-gold">Visit</p>
+              <ul className="mt-5 space-y-3 text-sm text-ivory/75">
+                <li>{SITE.address}</li>
+                <li>
+                  <a className="link-underline hover:text-ivory" href={`tel:${SITE.phone.replace(/\s/g, "")}`}>
+                    {SITE.phone}
+                  </a>
+                </li>
+                <li>
+                  <a className="link-underline hover:text-ivory" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer">
+                    WhatsApp a stylist
+                  </a>
+                </li>
+                <li>{SITE.email}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div className="mt-16 flex flex-col gap-6 border-t border-ivory/15 pt-8 text-[11px] uppercase tracking-[0.22em] text-ivory/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {SITE.year} {SITE.name} Silks. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full border border-gold/60 px-3 py-1.5 text-gold">Cash on Delivery</span>
+            <span className="rounded-full border border-ivory/20 px-3 py-1.5">UPI · Cards — coming soon</span>
+            <span className="rounded-full border border-ivory/20 px-3 py-1.5">Silk Mark certified</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
