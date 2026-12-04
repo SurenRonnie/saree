@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { PRODUCTS, getCategory } from "@/lib/products";
+import { PRODUCTS as ALL, getCategory } from "@/lib/products";
+
+const PRODUCTS = ALL.filter((p) => p.kind === "hanger");
 import { formatINR } from "@/lib/format";
 import { useStore } from "@/components/providers/StoreProvider";
 

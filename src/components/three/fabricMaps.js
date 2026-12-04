@@ -199,6 +199,21 @@ function buildRelief(rm, W, H) {
   return tex;
 }
 
+/** Re-dye a woven swatch: keeps its light and shade (weave), takes the hue of `hex`. */
+function tintImage(img, hex) {
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext("2d");
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = "color";
+  g.fillStyle = hex;
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = "destination-in";
+  g.drawImage(img, 0, 0);
+  return c;
+}
+
 /* ------------------------------------------------------------------ */
 /*  Full saree texture: body · borders · pallu                          */
 /* ------------------------------------------------------------------ */
@@ -212,7 +227,8 @@ export function buildSareeMaps(product) {
   if (mapCache.has(product.slug)) return mapCache.get(product.slug);
   const p = (async () => {
     const f = product.fabric;
-    const [body, borderImg] = await Promise.all([loadImage(f.body), loadImage(f.border)]);
+    const [bodyImg, borderImg] = await Promise.all([loadImage(f.body), loadImage(f.border)]);
+    const body = f.tint ? tintImage(bodyImg, f.tint) : bodyImg;
     const border = processBorder(borderImg, f.ground, f.zari);
 
     const W = 4096,

@@ -21,7 +21,7 @@ export default function HeirloomCTA() {
             <br />
             <em className="text-gold-600">Worn for generations.</em>
           </h2>
-          <p className="mt-6 max-w-md text-ink-60">Not sure which weave is yours? Our stylists in Kanchipuram will video-call you from the shop floor and unfold it for you.</p>
+          <p className="mt-6 max-w-md text-ink-60">Not sure which weave is yours? Our stylists in Surat will video-call you from the shop floor and unfold it for you.</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/collections" className="btn-primary">
               Shop all sarees

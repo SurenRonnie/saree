@@ -76,7 +76,7 @@ export default function QuickView() {
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-x-8 bottom-6 top-6 origin-top"
                   >
-                    <Image ref={imgRef} src={p.hanger} alt={p.name} fill sizes="(max-width:768px) 90vw, 480px" className="object-contain object-top drop-shadow-[0_24px_30px_rgba(80,15,36,.22)]" />
+                    <Image ref={imgRef} src={p.hanger} alt={p.name} fill sizes="(max-width:768px) 90vw, 480px" className={p.kind === "photo" ? "rounded-2xl object-cover" : "object-contain object-top drop-shadow-[0_24px_30px_rgba(80,15,36,.22)]"} style={{ objectPosition: p.focus }} />
                   </motion.div>
                 ) : (
                   <motion.div key={p.slug + "f"} initial={{ opacity: 0, scale: 1.15 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9 }} className="absolute inset-0">

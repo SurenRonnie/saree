@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SITE } from "@/lib/site";
-import { CATEGORIES } from "@/lib/products";
+import { CATEGORIES, categoryCount } from "@/lib/products";
+import { PRICE_BANDS, valuesOf } from "@/lib/taxonomy";
+
+const SHOP_BY = [
+  ["Saree type", valuesOf("type")],
+  ["Fabric", valuesOf("material")],
+  ["Occasion", valuesOf("occasion")],
+  ["Colour", valuesOf("colour")],
+  ["Price", PRICE_BANDS],
+];
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -12,6 +21,25 @@ export default function Footer() {
     <footer className="relative mt-10 overflow-hidden bg-maroon text-ivory">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-[url('/textures/border-temple.jpg')] bg-[length:auto_100%] bg-repeat-x opacity-90" />
       <div className="mx-auto max-w-[1400px] px-6 pb-10 pt-20 sm:px-10">
+        <div className="mb-16 grid gap-8 border-b border-ivory/15 pb-14 sm:grid-cols-2 lg:grid-cols-5">
+          {SHOP_BY.map(([title, values]) => (
+            <div key={title}>
+              <p className="eyebrow !text-gold">Shop by {title.toLowerCase()}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 text-[13px] text-ivory/70 lg:block lg:space-y-1.5">
+                {values
+                  .filter((v) => categoryCount(v.slug))
+                  .slice(0, 12)
+                  .map((v) => (
+                    <li key={v.slug}>
+                      <Link className="hover:text-ivory hover:underline" href={`/collections/${v.slug}`}>
+                        {title === "Price" ? v.label : `${v.label} sarees`}
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+        </div>
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-display text-5xl uppercase tracking-[0.3em] text-gold">{SITE.name}</p>
@@ -41,7 +69,7 @@ export default function Footer() {
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
             <div>
-              <p className="eyebrow !text-gold">Collections</p>
+              <p className="eyebrow !text-gold">Featured</p>
               <ul className="mt-5 space-y-3 text-sm text-ivory/75">
                 {CATEGORIES.map((c) => (
                   <li key={c.slug}>
@@ -50,6 +78,11 @@ export default function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link className="link-underline hover:text-ivory" href="/categories">
+                    All categories
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -75,7 +108,7 @@ export default function Footer() {
               </ul>
             </div>
             <div>
-              <p className="eyebrow !text-gold">Visit</p>
+              <p className="eyebrow !text-gold">Visit us in Surat</p>
               <ul className="mt-5 space-y-3 text-sm text-ivory/75">
                 <li>{SITE.address}</li>
                 <li>

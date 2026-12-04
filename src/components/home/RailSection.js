@@ -8,7 +8,7 @@ export default function RailSection() {
   return (
     <section className="bg-ivory">
       <SareeRail
-        products={PRODUCTS}
+        products={PRODUCTS.filter((p) => p.kind === "hanger")}
         mode="pinned"
         className="md:flex md:flex-col md:justify-center"
         header={

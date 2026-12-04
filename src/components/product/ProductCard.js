@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { discountPct, formatINR } from "@/lib/format";
+import { labelOf } from "@/lib/taxonomy";
 
 export default function ProductCard({ p, index = 0 }) {
   const { addToCart, toggleWish, wishlist, setQuickView, hydrated } = useStore();
@@ -41,18 +42,25 @@ export default function ProductCard({ p, index = 0 }) {
         className="relative overflow-hidden rounded-[24px] bg-ivory transition-transform duration-500 ease-out will-change-transform"
       >
         <Link href={`/product/${p.slug}`} className="relative block aspect-[3/4]">
-          <div className="absolute left-[12%] right-[12%] top-[5%] h-[3px] rounded-full bg-gradient-to-r from-gold-600 via-[#f2dea6] to-gold-600 opacity-80" />
-          <div className="absolute inset-x-[16%] bottom-[4%] top-[4%] origin-top transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:rotate-[1.6deg] group-hover:scale-[1.03]">
-            <Image src={p.hanger} alt={p.name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-contain object-top drop-shadow-[0_22px_18px_rgba(80,15,36,.2)]" />
-          </div>
+          {p.kind === "hanger" ? (
+            <>
+              <div className="absolute left-[12%] right-[12%] top-[5%] h-[3px] rounded-full bg-gradient-to-r from-gold-600 via-[#f2dea6] to-gold-600 opacity-80" />
+              <div className="absolute inset-x-[16%] bottom-[4%] top-[4%] origin-top transition-transform duration-[1200ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:rotate-[1.6deg] group-hover:scale-[1.03]">
+                <Image src={p.hanger} alt={p.name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-contain object-top drop-shadow-[0_22px_18px_rgba(80,15,36,.2)]" />
+              </div>
+            </>
+          ) : (
+            <Image src={p.hanger} alt={p.name} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06]" style={{ objectPosition: p.focus }} />
+          )}
           {/* weave macro reveal */}
           <div className="absolute bottom-[74px] right-4 h-16 w-16 overflow-hidden rounded-full opacity-0 max-lg:bottom-4 shadow-xl ring-2 ring-white transition-all duration-700 group-hover:h-24 group-hover:w-24 group-hover:opacity-100">
             <Image src={p.fabric.body} alt="" fill sizes="96px" className="scale-150 object-cover transition-transform duration-[1500ms] group-hover:scale-110" />
           </div>
         </Link>
-        {p.badge ? (
-          <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-maroon backdrop-blur">{p.badge}</span>
-        ) : null}
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          {p.badge ? <span className="rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-maroon backdrop-blur">{p.badge}</span> : null}
+          {discountPct(p.price, p.mrp) >= 20 ? <span className="rounded-full bg-[#d0263a] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-white">{discountPct(p.price, p.mrp)}% off</span> : null}
+        </div>
         <button
           type="button"
           onClick={() => toggleWish(p.slug)}
@@ -83,8 +91,8 @@ export default function ProductCard({ p, index = 0 }) {
           </Link>
           <span className="mt-1 h-4 w-4 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: p.hex }} title={p.color} />
         </div>
-        <p className="mt-0.5 text-xs text-ink-60">
-          {p.color} · {p.fabricType}
+        <p className="mt-0.5 truncate text-xs text-ink-60">
+          {labelOf(p.type[0])} · {p.fabricType} · {p.color}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
           <span className="font-semibold">{formatINR(p.price)}</span>
@@ -92,7 +100,7 @@ export default function ProductCard({ p, index = 0 }) {
           <span className="text-xs font-semibold text-emerald">{discountPct(p.price, p.mrp)}% off</span>
         </div>
         <p className="mt-1 text-[11px] text-ink-60">
-          <span className="text-gold">★</span> {p.rating} ({p.reviews}) · Cash on Delivery
+          <span className="text-gold">★</span> {p.rating} ({p.reviews}) · <span className="text-emerald">COD</span> · {p.ships}
         </p>
       </div>
     </motion.article>

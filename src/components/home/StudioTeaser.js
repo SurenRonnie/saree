@@ -22,7 +22,7 @@ export default function StudioTeaser() {
             Unfolded for you, <em className="text-gold-600">just like in the shop</em>
           </h2>
           <p className="mt-6 text-ink-60">
-            In a Kanchipuram silk shop, the salesman flings the saree open across the white counter so you can see the body, the border and the pallu. We rebuilt that moment in 3D — with the real woven fabric.
+            In a traditional Surat silk shop, the salesman flings the saree open across the white counter so you can see the body, the border and the pallu. We rebuilt that moment in 3D — with the real woven fabric.
           </p>
           <ul className="mt-8 space-y-4">
             {[

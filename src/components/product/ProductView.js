@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { useStore } from "@/components/providers/StoreProvider";
 import { discountPct, formatINR } from "@/lib/format";
 import { familyOf, getCategory, PRODUCTS } from "@/lib/products";
+import { labelOf } from "@/lib/taxonomy";
+import ProductCard from "./ProductCard";
 import { SITE } from "@/lib/site";
 import Loupe from "./Loupe";
 import PincodeCheck from "./PincodeCheck";
@@ -68,7 +70,7 @@ export default function ProductView({ initial }) {
   const [qty, setQty] = useState(1);
   const { addToCart, toggleWish, wishlist } = useStore();
   const family = familyOf(initial);
-  const cat = getCategory(p.category);
+  const cat = getCategory(p.type[0]) || getCategory(p.category);
   const addBtn = useRef(null);
   const studioRef = useRef(null);
   const [showBar, setShowBar] = useState(false);
@@ -86,7 +88,36 @@ export default function ProductView({ initial }) {
     return () => io.disconnect();
   }, []);
 
-  const related = PRODUCTS.filter((x) => x.slug !== p.slug);
+  const related = PRODUCTS.filter((x) => x.slug !== p.slug && x.kind === "hanger");
+  const similar = PRODUCTS.filter((x) => x.slug !== p.slug)
+    .map((x) => ({ x, s: x.type.filter((t) => p.type.includes(t)).length * 3 + x.occasion.filter((o) => p.occasion.includes(o)).length + (x.colour === p.colour ? 2 : 0) + x.material.filter((m) => p.material.includes(m)).length * 2 }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 8)
+    .map(({ x }) => x);
+  const link = (slug) => (
+    <Link key={slug} href={`/collections/${slug}`} className="text-maroon underline decoration-gold/50 underline-offset-4 hover:decoration-maroon">
+      {labelOf(slug)}
+    </Link>
+  );
+  const joinLinks = (slugs) => slugs.map((s, i) => [i ? <span key={s + "c"}>, </span> : null, link(s)]);
+  const specs = [
+    ["Saree type", joinLinks(p.type)],
+    ["Fabric", <>{p.fabricType} ({joinLinks(p.material)})</>],
+    ["Occasion", joinLinks(p.occasion)],
+    ["Colour", <>{p.color} · {link(p.colour)}</>],
+    ["Collection", joinLinks(p.collection)],
+    ["Pattern", p.pattern],
+    ["Border", p.border],
+    ["Weaving method", p.weaving],
+    ["Embellishment", p.embellishment],
+    ["Zari", p.zari],
+    ["Weave", p.weave],
+    ["Length", p.length],
+    ["Blouse piece", p.blouse ? "Included (unstitched)" : "Not included"],
+    ["Weight", p.weight],
+    ["Availability", p.ships],
+    ["SKU", p.sku],
+  ];
   const wished = wishlist.includes(p.slug);
 
   return (
@@ -95,6 +126,10 @@ export default function ProductView({ initial }) {
       <nav className="mx-auto max-w-[1400px] px-5 text-[11px] uppercase tracking-[0.2em] text-ink-60 sm:px-10">
         <Link href="/" className="hover:text-maroon">
           Home
+        </Link>
+        <span className="mx-2 text-gold">/</span>
+        <Link href="/collections" className="hover:text-maroon">
+          Sarees
         </Link>
         <span className="mx-2 text-gold">/</span>
         <Link href={`/collections/${cat.slug}`} className="hover:text-maroon">
@@ -120,6 +155,12 @@ export default function ProductView({ initial }) {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.5 }}
                     >
+                      {p.kind === "photo" ? (
+                        <Loupe src={p.hanger} zoom={2} className="h-full w-full">
+                          <Image src={p.hanger} alt={p.name} fill priority sizes="(max-width:1024px) 90vw, 700px" className="object-cover" style={{ objectPosition: p.focus }} />
+                        </Loupe>
+                      ) : (
+                      <>
                       {/* brass rail */}
                       <div className="absolute left-[8%] right-[8%] top-[6%] h-[5px] rounded-full bg-gradient-to-b from-[#f3dea4] via-gold to-gold-600 shadow-[0_6px_10px_-4px_rgba(80,15,36,.45)]" />
                       <motion.div
@@ -132,6 +173,8 @@ export default function ProductView({ initial }) {
                           <Image src={p.hanger} alt={p.name} fill priority sizes="(max-width:1024px) 90vw, 700px" className="object-contain object-top drop-shadow-[0_30px_30px_rgba(80,15,36,.25)]" />
                         </Loupe>
                       </motion.div>
+                      </>
+                      )}
                     </motion.div>
                   ) : view === "weave" ? (
                     <motion.div key={p.slug + view} className="absolute inset-0" initial={{ opacity: 0, scale: 1.2 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
@@ -201,6 +244,13 @@ export default function ProductView({ initial }) {
               </div>
               <p className="mt-1 text-xs text-ink-60">Inclusive of all taxes · You save {formatINR(p.mrp - p.price)}</p>
               <p className="mt-6 text-[15px] leading-relaxed text-ink-60">{p.description}</p>
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {[...p.type.slice(0, 2), ...p.material.slice(0, 1), ...p.occasion.slice(0, 2), p.colour].map((s) => (
+                  <Link key={s} href={`/collections/${s}`} className="rounded-full bg-white px-3 py-1.5 text-[11.5px] text-ink/80 ring-1 ring-line transition hover:text-maroon hover:ring-gold">
+                    {labelOf(s)} →
+                  </Link>
+                ))}
+              </div>
             </motion.div>
           </AnimatePresence>
 
@@ -259,7 +309,7 @@ export default function ProductView({ initial }) {
             {[
               ["Cash on Delivery", "Pay when it reaches you"],
               ["Silk Mark certified", "Purity tag on every saree"],
-              ["Handwoven", "Direct from weaver families"],
+              ["Quality checked", "Shipped from our Surat house"],
               [`${SITE.returnDays}-day returns`, "Unworn, with tags"],
             ].map(([a, b]) => (
               <li key={a} className="flex gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-line">
@@ -273,25 +323,18 @@ export default function ProductView({ initial }) {
           </ul>
 
           <div className="mt-8">
-            <Accordion title="Weave details" defaultOpen>
-              <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
-                {[
-                  ["Fabric", p.fabricType],
-                  ["Zari", p.zari],
-                  ["Weave", p.weave],
-                  ["Length", p.length],
-                  ["Weight", p.weight],
-                  ["Occasion", p.occasion.join(", ")],
-                ].map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="text-[10px] uppercase tracking-[0.2em] text-ink-60/70">{k}</dt>
-                    <dd className="mt-0.5 text-ink">{v}</dd>
+            <Accordion title="Product details" defaultOpen>
+              <dl className="divide-y divide-line overflow-hidden rounded-2xl bg-white ring-1 ring-line">
+                {specs.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[130px_1fr] gap-4 px-4 py-2.5">
+                    <dt className="text-[10px] uppercase tracking-[0.18em] text-ink-60/80">{k}</dt>
+                    <dd className="text-[13.5px] text-ink">{v}</dd>
                   </div>
                 ))}
               </dl>
             </Accordion>
             <Accordion title="Care">
-              Dry clean only for the first wash. Store wrapped in a soft muslin cloth, refold along new lines every few months so the zari never cracks. Keep away from perfume and direct sunlight.
+              {p.care}. For silks, dry clean the first wash. Store wrapped in a soft muslin cloth, refold along new lines every few months so the zari never cracks. Keep away from perfume and direct sunlight.
             </Accordion>
             <Accordion title="Shipping, COD & returns">
               Dispatched within 24 hours in our signature keepsake box. Delivery in 3–7 working days across India. Cash on Delivery available on all orders. Easy {SITE.returnDays}-day returns on unworn sarees with the Silk Mark tag intact.
@@ -350,6 +393,23 @@ export default function ProductView({ initial }) {
               </figure>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto mt-24 max-w-[1400px] px-5 sm:px-10">
+        <div className="mb-10 flex items-end justify-between">
+          <div>
+            <p className="eyebrow">Similar sarees</p>
+            <h3 className="mt-2 font-display text-4xl text-maroon sm:text-5xl">More like this</h3>
+          </div>
+          <Link href={`/collections/${cat.slug}`} className="link-underline text-[11px] font-semibold uppercase tracking-[0.22em] text-maroon">
+            All {cat.name} →
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 xl:grid-cols-4">
+          {similar.map((x, i) => (
+            <ProductCard key={x.slug} p={x} index={i} />
+          ))}
         </div>
       </section>
 

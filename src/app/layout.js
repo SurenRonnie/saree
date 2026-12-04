@@ -28,11 +28,11 @@ const manrope = Manrope({
 export const metadata = {
   metadataBase: new URL("https://varnamsilks.in"),
   title: {
-    default: `${SITE.name} — ${SITE.tagline} | Kanchipuram, Banarasi & Bridal Sarees`,
+    default: `${SITE.name} — Buy Sarees Online from Surat | Kanjivaram, Banarasi, Bridal & Designer Sarees`,
     template: `%s · ${SITE.name}`,
   },
   description:
-    "Handwoven Kanchipuram, Banarasi, bridal and handloom sarees. Explore every weave in our 3D Saree Studio — unfold, drape and see the zari from any angle. Cash on Delivery across India.",
+    "Shop sarees online from Surat — Kanjivaram, Banarasi, bridal, georgette, organza, cotton and designer sarees by fabric, occasion, colour and price. Explore every weave in our 3D Saree Studio — unfold, drape and see the zari from any angle. Cash on Delivery across India.",
 };
 
 export const viewport = {

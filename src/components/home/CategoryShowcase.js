@@ -65,7 +65,7 @@ export default function CategoryShowcase() {
                       </span>
                     </span>
                     <span className={`hidden text-sm text-ink-60 transition-opacity duration-500 sm:block ${active === i ? "opacity-100" : "opacity-40"}`}>
-                      {c.tamil}
+                      {c.native}
                     </span>
                     <span
                       className={`flex h-11 w-11 items-center justify-center rounded-full border text-maroon transition-all duration-500 ${
@@ -104,7 +104,7 @@ export default function CategoryShowcase() {
               <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-6 p-7 text-ivory sm:p-9">
                 <AnimatePresence mode="wait">
                   <motion.div key={cat.slug} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5 }}>
-                    <p className="text-[10px] uppercase tracking-[0.35em] text-gold-100">{categoryCount(cat.slug)} sarees · <span className="text-xs normal-case tracking-normal">{cat.tamil}</span></p>
+                    <p className="text-[10px] uppercase tracking-[0.35em] text-gold-100">{categoryCount(cat.slug)} sarees · <span className="text-xs normal-case tracking-normal">{cat.native}</span></p>
                     <p className="mt-2 font-display text-4xl sm:text-5xl">{cat.name}</p>
                     <p className="mt-2 max-w-sm text-sm text-ivory/85">{cat.blurb}</p>
                   </motion.div>

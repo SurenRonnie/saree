@@ -6,23 +6,28 @@ import FabricExperience from "@/components/home/FabricExperience";
 import StudioTeaser from "@/components/home/StudioTeaser";
 import ThreadStory from "@/components/home/ThreadStory";
 import ShadeSelector from "@/components/home/ShadeSelector";
-import Occasions from "@/components/home/Occasions";
 import Reviews from "@/components/home/Reviews";
 import HeirloomCTA from "@/components/home/HeirloomCTA";
+import { ColourFabric, CollectionTabs, OccasionGrid, PriceBand, ShopByType, TrustStrip } from "@/components/home/Discover";
 
 export default function Home() {
   return (
     <>
       <Hero />
+      <ShopByType />
       <WeaveMarquee />
+      <CollectionTabs />
       <CategoryShowcase />
+      <OccasionGrid />
+      <PriceBand />
       <RailSection />
+      <ColourFabric />
       <FabricExperience />
       <StudioTeaser />
       <ThreadStory />
       <ShadeSelector />
-      <Occasions />
       <Reviews />
+      <TrustStrip />
       <HeirloomCTA />
     </>
   );

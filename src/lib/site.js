@@ -2,11 +2,11 @@
 export const SITE = {
   name: "Varnam",
   tagline: "House of Handwoven Silk",
-  established: "Est. 1962 · Kanchipuram",
+  established: "Est. 1962 · Surat",
   phone: "+91 98400 00000",
   whatsapp: "919840000000",
   email: "care@varnamsilks.in",
-  address: "Gandhi Road, Kanchipuram, Tamil Nadu 631501",
+  address: "Varnam House, Ring Road Textile Market, Surat, Gujarat 395002",
   freeShippingAbove: 2999,
   shippingFee: 149,
   codFee: 0,
@@ -17,6 +17,6 @@ export const SITE = {
 export const ANNOUNCEMENTS = [
   "Cash on Delivery available across India",
   "Free insured shipping above ₹2,999",
-  "Silk Mark certified · Pure zari guaranteed",
+  "Silk Mark certified · Shipped from Surat",
   "Easy 7-day returns on unworn sarees",
 ];
