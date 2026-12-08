@@ -1,0 +1,68 @@
+name: Deploy to production
+
+# Every push to main is checked (lint) and then deployed to the server over SSH.
+# The server builds the new release next to the live one and only switches when it is healthy.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+
+  deploy:
+    name: Deploy
+    needs: check
+    # Switched on once the server is ready: repo Settings → Secrets and variables → Actions →
+    # Variables → DEPLOY_ENABLED = true
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://varnamsaree.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Build & release on the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" -o BatchMode=yes -o ServerAliveInterval=30 \
+            "$SSH_USER@$SSH_HOST" 'bash -s' -- "$GITHUB_SHA" < deploy/deploy.sh
+
+      - name: Smoke test
+        run: |
+          for url in https://varnamsaree.com/ https://admin.varnamsaree.com/login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+            echo "$url → $code"
+            [ "$code" = "200" ] || exit 1
+          done
