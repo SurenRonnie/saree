@@ -1,6 +1,5 @@
 "use client";
-
-import { REVIEWS } from "@/lib/products";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 function Card({ r }) {
   return (
@@ -21,6 +20,7 @@ function Card({ r }) {
 }
 
 export default function Reviews() {
+  const { REVIEWS } = useCatalog();
   const a = REVIEWS.slice(0, 4);
   const b = REVIEWS.slice(4);
   return (

@@ -3,13 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "@/components/providers/RoutePath";
 import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { formatINR } from "@/lib/format";
-import { SITE } from "@/lib/site";
-
+import { useCatalog } from "@/components/providers/CatalogProvider";
 export function QtyStepper({ value, onChange, small }) {
   return (
     <div className={`inline-flex items-center rounded-full border border-line bg-white ${small ? "h-8" : "h-11"}`}>
@@ -25,6 +24,7 @@ export function QtyStepper({ value, onChange, small }) {
 }
 
 export function FreeShippingMeter({ subtotal }) {
+  const { SITE } = useCatalog();
   const left = Math.max(0, SITE.freeShippingAbove - subtotal);
   const pct = Math.min(100, (subtotal / SITE.freeShippingAbove) * 100);
   return (
@@ -48,10 +48,10 @@ export function FreeShippingMeter({ subtotal }) {
 export default function CartDrawer() {
   const { drawerOpen, setDrawerOpen, lines, totals, updateQty, removeFromCart } = useStore();
   const lenis = useLenis();
-  const pathname = usePathname();
+  const pathname = useRoutePath();
 
   useEffect(() => {
-    setDrawerOpen(false);
+    if (pathname) setDrawerOpen(false);
   }, [pathname, setDrawerOpen]);
 
   useEffect(() => {

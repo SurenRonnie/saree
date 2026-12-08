@@ -8,15 +8,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/components/providers/StoreProvider";
 import { discountPct, formatINR } from "@/lib/format";
-import { familyOf, getCategory, PRODUCTS } from "@/lib/products";
-import { labelOf } from "@/lib/taxonomy";
 import ProductCard from "./ProductCard";
-import { SITE } from "@/lib/site";
 import Loupe from "./Loupe";
 import PincodeCheck from "./PincodeCheck";
 import { QtyStepper } from "@/components/layout/CartDrawer";
 import SareeRail from "./SareeRail";
+import ProductReviews from "./ProductReviews";
 import Reveal from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 const SareeStudio = dynamic(() => import("@/components/three/SareeStudio"), {
   ssr: false,
@@ -64,6 +63,7 @@ const VIEWS = [
 ];
 
 export default function ProductView({ initial }) {
+  const { familyOf, getCategory, PRODUCTS, labelOf, SITE } = useCatalog();
   const router = useRouter();
   const [p, setP] = useState(initial);
   const [view, setView] = useState("hanger");
@@ -235,7 +235,7 @@ export default function ProductView({ initial }) {
               </p>
               <h1 className="mt-3 font-display text-5xl leading-[1.02] text-maroon sm:text-6xl">{p.name}</h1>
               <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-xs text-ink-60">
-                <Stars value={p.rating} /> {p.rating.toFixed(1)} · {p.reviews} reviews
+                <Stars value={p.rating} /> {p.reviews ? `${p.rating.toFixed(1)} · ${p.reviews} reviews` : "Write the first review"}
               </a>
               <div className="mt-6 flex flex-wrap items-baseline gap-3">
                 <span className="text-3xl font-semibold text-ink">{formatINR(p.price)}</span>
@@ -357,44 +357,7 @@ export default function ProductView({ initial }) {
         <SareeStudio product={p} family={family} onSelect={select} bleed />
       </section>
 
-      {/* Reviews snippet */}
-      <section id="reviews" className="mx-auto mt-24 max-w-[1400px] px-5 sm:px-10">
-        <div className="grid gap-10 rounded-[28px] bg-ivory p-8 sm:p-12 lg:grid-cols-3">
-          <div>
-            <p className="eyebrow">Loved by {p.reviews} women</p>
-            <p className="mt-3 font-display text-7xl text-maroon">{p.rating.toFixed(1)}</p>
-            <Stars value={p.rating} />
-            <div className="mt-5 space-y-1.5">
-              {[5, 4, 3, 2, 1].map((s, i) => {
-                const pct = [82, 13, 3, 1, 1][i];
-                return (
-                  <div key={s} className="flex items-center gap-3 text-xs text-ink-60">
-                    <span className="w-3">{s}</span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
-                      <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
-                    </div>
-                    <span className="w-8 text-right">{pct}%</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
-            {[
-              { n: "Lakshmi R.", c: "Chennai", t: "Exactly as the 3D studio showed — the zari border glows in person. The weight tells you it is pure silk." },
-              { n: "Ananya S.", c: "Bengaluru", t: "Paid on delivery, came in a beautiful box with the Silk Mark tag. Already planning my next one." },
-            ].map((r) => (
-              <figure key={r.n} className="rounded-2xl bg-white p-6 ring-1 ring-line">
-                <Stars value={5} />
-                <blockquote className="mt-3 font-display text-xl leading-snug text-ink">“{r.t}”</blockquote>
-                <figcaption className="mt-4 text-xs text-ink-60">
-                  {r.n} · {r.c} · <span className="text-emerald">Verified buyer</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ProductReviews product={p} />
 
       <section className="mx-auto mt-24 max-w-[1400px] px-5 sm:px-10">
         <div className="mb-10 flex items-end justify-between">

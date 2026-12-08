@@ -1,20 +1,67 @@
 "use client";
 
+import { useState } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { FreeShippingMeter, QtyStepper } from "@/components/layout/CartDrawer";
 import ProductCard from "@/components/product/ProductCard";
-import { PRODUCTS } from "@/lib/products";
 import { formatINR } from "@/lib/format";
-import { SITE } from "@/lib/site";
 import { LineReveal } from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+
+/** Apply / remove a coupon code for the current bag. */
+export function CouponBox() {
+  const { coupon, applyCoupon, removeCoupon, totals } = useStore();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const apply = async (e) => {
+    e.preventDefault();
+    if (!code.trim()) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      await applyCoupon(code.trim().toUpperCase());
+      setCode("");
+    } catch (err) {
+      setMsg(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (coupon)
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-[22px] bg-emerald/5 p-5 ring-1 ring-emerald/30">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald">{coupon.code} applied</p>
+          <p className="mt-1 text-xs text-ink-60">{totals.discount ? `You save ${formatINR(totals.discount)}` : coupon.description || "Not valid for this bag total"}</p>
+        </div>
+        <button type="button" onClick={removeCoupon} className="text-[11px] font-semibold uppercase tracking-[0.18em] text-maroon hover:underline">
+          Remove
+        </button>
+      </div>
+    );
+  return (
+    <div className="rounded-[22px] bg-white p-5 ring-1 ring-line">
+      <div className="flex gap-2">
+        <input className="field flex-1 !py-2.5 uppercase" placeholder="Coupon code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply(e)} aria-label="Coupon code" />
+        <button type="button" onClick={apply} disabled={busy} className="btn-ghost !px-5">
+          {busy ? "…" : "Apply"}
+        </button>
+      </div>
+      {msg ? <p className="mt-2 text-xs text-maroon">{msg}</p> : null}
+    </div>
+  );
+}
 
 export function OrderSummary({ totals, children, compact }) {
   const rows = [
     ["Bag total (MRP)", formatINR(totals.mrp)],
-    ["Handloom savings", `− ${formatINR(totals.savings)}`, "text-emerald"],
+    ["Handloom savings", `− ${formatINR(totals.mrp - totals.subtotal)}`, "text-emerald"],
+    ...(totals.discount ? [[`Coupon ${totals.coupon}`, `− ${formatINR(totals.discount)}`, "text-emerald"]] : []),
     ["Insured shipping", totals.shipping ? formatINR(totals.shipping) : "Free", totals.shipping ? "" : "text-emerald"],
     ["Cash on Delivery fee", totals.cod ? formatINR(totals.cod) : "Free", totals.cod ? "" : "text-emerald"],
   ];
@@ -42,13 +89,15 @@ export function OrderSummary({ totals, children, compact }) {
   );
 }
 
-const TRUST = [
+const trustFor = (SITE) => [
   ["Cash on Delivery", "Pay only when the saree is in your hands"],
   [`${SITE.returnDays}-day easy returns`, "Free pickup from your doorstep"],
   ["Silk Mark certified", "Every silk saree, tested & tagged"],
 ];
 
 export default function CartView() {
+  const { PRODUCTS, SITE } = useCatalog();
+  const TRUST = trustFor(SITE);
   const { lines, totals, updateQty, removeFromCart, toggleWish, hydrated } = useStore();
   const inBag = new Set(lines.map((l) => l.slug));
   const suggestions = PRODUCTS.filter((p) => !inBag.has(p.slug)).slice(0, 4);
@@ -159,6 +208,7 @@ export default function CartView() {
           </div>
           <aside className="lg:col-span-4">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+20px)]">
+              <CouponBox />
               <OrderSummary totals={totals}>
                 <Link href="/checkout" className="btn-primary mt-6 w-full justify-center">
                   Checkout · Cash on Delivery

@@ -8,14 +8,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { OrderSummary } from "@/components/shop/CartView";
 import { formatINR } from "@/lib/format";
+import { INDIAN_STATES } from "@/lib/utils";
+import { CouponBox } from "@/components/shop/CartView";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
-const STATES = [
-  "Tamil Nadu", "Karnataka", "Kerala", "Andhra Pradesh", "Telangana", "Maharashtra", "Delhi", "Gujarat", "West Bengal",
-  "Uttar Pradesh", "Rajasthan", "Punjab", "Haryana", "Madhya Pradesh", "Odisha", "Bihar", "Assam", "Goa", "Puducherry",
-  "Jharkhand", "Chhattisgarh", "Uttarakhand", "Himachal Pradesh", "Jammu & Kashmir", "Other",
-];
+const STATES = INDIAN_STATES;
 
-const EMPTY = { name: "", phone: "", email: "", pincode: "", address: "", landmark: "", city: "", state: "Tamil Nadu", notes: "" };
+const EMPTY = { name: "", phone: "", email: "", pincode: "", address: "", landmark: "", city: "", state: "", notes: "" };
 
 function validate(f) {
   const e = {};
@@ -25,6 +24,7 @@ function validate(f) {
   if (!/^[1-9]\d{5}$/.test(f.pincode)) e.pincode = "Enter a valid 6-digit pincode";
   if (f.address.trim().length < 8) e.address = "Add house number, street and area";
   if (f.city.trim().length < 2) e.city = "Enter your city";
+  if (!f.state) e.state = "Select your state";
   return e;
 }
 
@@ -53,6 +53,8 @@ const PAYMENTS = [
 export default function CheckoutView() {
   const router = useRouter();
   const { lines, totals, placeOrder, hydrated } = useStore();
+  const { SITE } = useCatalog();
+  const [serverError, setServerError] = useState("");
   const [f, setF] = useState(EMPTY);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -66,7 +68,7 @@ export default function CheckoutView() {
     className: `field ${show(k) ? "!border-maroon" : ""}`,
   });
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length) {
@@ -74,10 +76,27 @@ export default function CheckoutView() {
       return;
     }
     setPlacing(true);
-    setTimeout(() => {
-      placeOrder({ ...f, payment: "cod" });
+    setServerError("");
+    const started = Date.now();
+    try {
+      await placeOrder({
+        name: f.name.trim(),
+        phone: f.phone,
+        email: f.email.trim() || null,
+        pincode: f.pincode,
+        city: f.city.trim(),
+        state: f.state,
+        line1: f.address.trim(),
+        landmark: f.landmark.trim() || null,
+        notes: f.notes.trim() || null,
+      });
+      // let the "folding your saree" moment breathe before navigating
+      await new Promise((r) => setTimeout(r, Math.max(0, 1200 - (Date.now() - started))));
       router.push("/order-success");
-    }, 1400);
+    } catch (err) {
+      setPlacing(false);
+      setServerError(err.message);
+    }
   };
 
   if (hydrated && !lines.length && !placing) {
@@ -142,8 +161,9 @@ export default function CheckoutView() {
               <Field label="Landmark (optional)">
                 <input placeholder="Near Sri Krishna Sweets" {...bind("landmark")} />
               </Field>
-              <Field label="State">
+              <Field label="State" error={show("state")}>
                 <select {...bind("state")}>
+                  <option value="">Select state</option>
                   {STATES.map((s) => (
                     <option key={s}>{s}</option>
                   ))}
@@ -207,6 +227,7 @@ export default function CheckoutView() {
                 ))}
               </ul>
             </div>
+            <CouponBox />
             <OrderSummary totals={totals} compact>
               <button type="submit" disabled={placing || !hydrated} className="btn-primary mt-6 w-full">
                 {placing ? (
@@ -218,9 +239,10 @@ export default function CheckoutView() {
                   <>Place order · {formatINR(totals.total)} on delivery</>
                 )}
               </button>
+              {serverError ? <p role="alert" className="mt-4 rounded-xl bg-maroon-50 p-3 text-center text-sm text-maroon">{serverError}</p> : null}
               <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-60">
                 By placing this order you agree to our delivery & {""}
-                <span className="text-maroon">7-day return</span> terms. We will call to confirm before dispatch.
+                <span className="text-maroon">{SITE.returnDays}-day return</span> terms. We will call to confirm before dispatch.
               </p>
             </OrderSummary>
           </div>

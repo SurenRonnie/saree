@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { PRODUCTS as ALL, getCategory } from "@/lib/products";
-
-const PRODUCTS = ALL.filter((p) => p.kind === "hanger");
 import { formatINR } from "@/lib/format";
 import { useStore } from "@/components/providers/StoreProvider";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 export default function ShadeSelector() {
+  const { PRODUCTS: ALL, getCategory } = useCatalog();
+  const PRODUCTS = ALL.filter((p) => p.kind === "hanger");
   const [i, setI] = useState(0);
   const p = PRODUCTS[i];
   const { addToCart } = useStore();

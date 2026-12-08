@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
-import { PRODUCTS, familyOf } from "@/lib/products";
 import Reveal from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 const SareeStudio = dynamic(() => import("@/components/three/SareeStudio"), {
   ssr: false,
@@ -12,6 +12,7 @@ const SareeStudio = dynamic(() => import("@/components/three/SareeStudio"), {
 });
 
 export default function StudioTeaser() {
+  const { PRODUCTS, familyOf } = useCatalog();
   const [p, setP] = useState(PRODUCTS[1]);
   return (
     <section className="bg-paper py-28 sm:py-36">

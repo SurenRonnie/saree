@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CATEGORIES, categoryCount } from "@/lib/products";
 import { LineReveal } from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 export default function CategoryShowcase() {
+  const { CATEGORIES, categoryCount } = useCatalog();
   const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const listRef = useRef(null);

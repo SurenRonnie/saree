@@ -4,10 +4,11 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import ProductCard from "@/components/product/ProductCard";
-import { getProduct } from "@/lib/products";
 import { LineReveal } from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 export default function WishlistView() {
+  const { getProduct } = useCatalog();
   const { wishlist, hydrated, addToCart } = useStore();
   const items = wishlist.map(getProduct).filter(Boolean);
 

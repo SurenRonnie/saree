@@ -7,9 +7,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { discountPct, formatINR } from "@/lib/format";
-import { familyOf } from "@/lib/products";
-
+import { useCatalog } from "@/components/providers/CatalogProvider";
 export default function QuickView() {
+  const { familyOf } = useCatalog();
   const { quickView, setQuickView, addToCart, toggleWish, wishlist } = useStore();
   const lenis = useLenis();
   const [view, setView] = useState("hanger");

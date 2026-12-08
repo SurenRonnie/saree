@@ -6,9 +6,9 @@ import { useRef } from "react";
 import { motion } from "motion/react";
 import { useStore } from "@/components/providers/StoreProvider";
 import { discountPct, formatINR } from "@/lib/format";
-import { labelOf } from "@/lib/taxonomy";
-
+import { useCatalog } from "@/components/providers/CatalogProvider";
 export default function ProductCard({ p, index = 0 }) {
+  const { labelOf } = useCatalog();
   const { addToCart, toggleWish, wishlist, setQuickView, hydrated } = useStore();
   const card = useRef(null);
   const wished = hydrated && wishlist.includes(p.slug);

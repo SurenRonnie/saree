@@ -7,50 +7,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { formatINR } from "@/lib/format";
-import { PRODUCTS } from "@/lib/products";
 import HeroSilk from "./HeroSilk";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const AUTOPLAY = 7000;
 const PEDESTAL_FOCUS = [0.64, 0.5];
 const PEDESTAL_FOCUS_SM = [0.97, 0.5];
-const byCat = (c) => PRODUCTS.find((p) => p.category === c) || PRODUCTS[0];
-
-const SLIDES = [
-  {
-    kind: "pedestal",
-    image: "/images/hero/tissue-pedestal.webp",
-    alt: "Ivory and gold Kanchipuram tissue silk saree draped on a stand over a travertine pedestal",
-    title: ["The Art of", "Six Yards."],
-    copy: "Pure silk, real zari, woven by hand on pit looms. Every saree is made to be handed down.",
-    cta: { label: "View collection", href: "/collections" },
-    badge: "Pure silk · Real zari",
-  },
-  {
-    kind: "framed",
-    image: "/images/photos/cat-banarasi.webp",
-    focus: "50% 22%",
-    alt: "Woman in a purple Banarasi silk saree with gold zari",
-    title: ["Woven in", "Banaras."],
-    copy: "Kadhwa butis and jaal patterns from the looms of Varanasi, in pure katan silk with real zari.",
-    cta: { label: "Shop Banarasi", href: "/collections/banarasi" },
-    badge: "Silk Mark certified",
-    product: byCat("banarasi"),
-  },
-  {
-    kind: "framed",
-    image: "/images/photos/silk-red2.webp",
-    focus: "50% 20%",
-    alt: "Bride in a red and pink silk saree with gold zari and temple jewellery",
-    title: ["Made for the", "Muhurtham."],
-    copy: "Heavy zari heirlooms for the most important morning of her life. Unfold each one in 3D before you choose.",
-    cta: { label: "Shop bridal silk", href: "/collections/bridal" },
-    badge: "Free shipping · COD",
-    product: byCat("bridal"),
-  },
-];
-
 function HeadingTag({ first, children, ...rest }) {
   return first ? <h1 {...rest}>{children}</h1> : <h2 {...rest}>{children}</h2>;
 }
@@ -104,6 +68,13 @@ function Framed({ slide }) {
 }
 
 export default function Hero() {
+  const { HERO, PRODUCTS } = useCatalog();
+  const SLIDES = HERO.map((h) => ({ ...h, kind: h.layout, product: PRODUCTS.find((p) => p.id === h.productId) || null }));
+  if (!SLIDES.length) return null;
+  return <HeroSlides SLIDES={SLIDES} />;
+}
+
+function HeroSlides({ SLIDES }) {
   const root = useRef(null);
   const slidesRef = useRef([]);
   const copyRef = useRef([]);
@@ -316,7 +287,7 @@ export default function Hero() {
                   <p data-fade className="mt-6 max-w-[380px] text-[14px] leading-relaxed text-[#4b3b2c] sm:text-[15px]">
                     {s.copy}
                   </p>
-                  <div data-fade className="mt-8">
+                  {s.cta ? <div data-fade className="mt-8">
                     <Link
                       href={s.cta.href}
                       tabIndex={i === index ? 0 : -1}
@@ -325,7 +296,7 @@ export default function Hero() {
                       {s.cta.label}
                       <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
                     </Link>
-                  </div>
+                  </div> : null}
                 </div>
               </div>
             </div>

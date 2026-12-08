@@ -1,10 +1,10 @@
-import { PRODUCTS } from "@/lib/products";
-import { allSlugs } from "@/lib/taxonomy";
+import { getCatalog } from "@/lib/store-data";
 
-const BASE = "https://saree-ivory.vercel.app";
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "https://saree-ivory.vercel.app").replace(/\/$/, "");
 
-export default function sitemap() {
-  const now = new Date("2026-12-04");
+export default async function sitemap() {
+  const { PRODUCTS, allSlugs } = await getCatalog();
+  const now = new Date(PRODUCTS.reduce((m, p) => (p.added > m ? p.added : m), "2026-01-01"));
   return [
     { url: `${BASE}/`, lastModified: now, priority: 1 },
     { url: `${BASE}/collections`, lastModified: now, priority: 0.9 },

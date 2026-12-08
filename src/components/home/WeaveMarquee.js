@@ -1,6 +1,12 @@
-const WORDS = ["Kanchipuram", "Banarasi", "Paithani", "Kasavu", "Organza", "Korvai", "Pure Zari", "Handloom"];
+"use client";
 
+import { useCatalog } from "@/components/providers/CatalogProvider";
+
+/** Scrolling weave names — edited in Admin → Hero & Banners. */
 export default function WeaveMarquee() {
+  const { MARQUEE } = useCatalog();
+  const WORDS = MARQUEE?.length ? MARQUEE : [];
+  if (!WORDS.length) return null;
   return (
     <div className="relative overflow-hidden border-y border-line bg-paper py-7">
       <div className="flex w-max animate-[marq2_38s_linear_infinite] items-center gap-10">

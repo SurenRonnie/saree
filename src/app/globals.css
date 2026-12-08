@@ -15,6 +15,27 @@
   --color-ink-60: #5d554c;
   --color-line: #e6dccb;
 
+  /* Admin panel tokens (re-mapped inside .adm, see components/admin/admin.css) */
+  --color-ink-2: #f7f4ef;
+  --color-ink-3: #efeae2;
+  --color-ink-4: #e4ddd2;
+  --color-line-2: rgb(40 22 18 / 0.16);
+  --color-bone: #1d1613;
+  --color-bone-2: #463c36;
+  --color-mute: #7a6f66;
+  --color-gold-2: #5a1328;
+  --color-gold-3: #f8eaee;
+  --color-lume: #13774c;
+  --color-ember: #d0263a;
+  --color-danger: #c62828;
+  --color-saffron: #e0761b;
+  --color-teal: #0b7d78;
+  --color-crimson: #b3162c;
+  --color-sun: #f2c230;
+  --color-forest: #12684a;
+  --color-cream: #fff8ec;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, monospace;
+
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
 
@@ -245,4 +266,14 @@ textarea {
 }
 html[data-header="hidden"] .sticky-under-header {
   top: 0;
+}
+
+/* Storefront chat widget: light surfaces with the house maroon as accent (it was designed on the admin palette) */
+.concierge-scope {
+  --color-ink: #ffffff;
+  --color-gold: #500f24;
+  --color-gold-2: #3d0b1b;
+  --color-gold-3: #f7ecef;
+  --color-line: rgb(40 22 18 / 0.1);
+  font-family: var(--font-sans);
 }

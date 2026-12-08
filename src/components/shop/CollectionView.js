@@ -3,13 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { CATEGORIES, PRODUCTS, categoryCount, getCategory, productsIn } from "@/lib/products";
-import { GROUPS, PRICE_BANDS, valuesOf } from "@/lib/taxonomy";
-import { FACETS, SORTS, activeChips, applyFilters, facetOptions, filtersToQuery, parseFilters, searchProducts, sortProducts } from "@/lib/catalog";
 import ProductCard from "@/components/product/ProductCard";
 import { LineReveal } from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
+import { FACETS, SORTS, filtersToQuery, parseFilters } from "@/lib/catalog-core";
 
 const PAGE = 24;
 // which attribute to offer as "narrow it down" tiles on each kind of page
@@ -50,6 +49,7 @@ function Breadcrumb({ cat, query }) {
 }
 
 function Banner({ cat, count }) {
+  const { CATEGORIES } = useCatalog();
   const [more, setMore] = useState(false);
   const title = cat ? (cat.group === "price" ? ["Sarees", cat.label] : cat.group === "collection" ? [cat.name] : [cat.name, "sarees"]) : ["Every saree,", "every weave"];
   return (
@@ -169,6 +169,7 @@ function FacetGroup({ facet, options, selected, onToggle, defaultOpen }) {
 }
 
 function FilterList({ base, filters, onToggle, hide }) {
+  const { facetOptions } = useCatalog();
   return (
     <div>
       {FACETS.filter((f) => f.key !== hide).map((f, i) => (
@@ -183,6 +184,7 @@ function FilterList({ base, filters, onToggle, hide }) {
 /* ------------------------------------------------------------------ */
 
 function RefineTiles({ base, group, current }) {
+  const { getCategory, valuesOf } = useCatalog();
   const opts = valuesOf(group)
     .map((v) => ({ v, n: base.filter((p) => (Array.isArray(p[group]) ? p[group] : [p[group]]).includes(v.slug)).length }))
     .filter((x) => x.n > 0 && x.v.slug !== current);
@@ -210,6 +212,7 @@ function RefineTiles({ base, group, current }) {
 }
 
 function Empty({ cat, filtered, onClear }) {
+  const { categoryCount, GROUPS } = useCatalog();
   const suggestions = cat
     ? (cat.group === "price" ? [] : GROUPS.find((g) => g.key === cat.group)?.sections.flatMap((s) => s.values) || []).filter((v) => categoryCount(v.slug)).slice(0, 8)
     : [];
@@ -245,8 +248,8 @@ function Empty({ cat, filtered, onClear }) {
 }
 
 function Results({ slug, cat }) {
+  const { PRODUCTS, productsIn, activeChips, applyFilters, searchProducts, sortProducts } = useCatalog();
   const params = useSearchParams();
-  const pathname = usePathname();
   const query = params.get("q") || "";
   const [filters, setFilters] = useState(() => parseFilters(params));
   const [sort, setSort] = useState(params.get("sort") || "recommended");
@@ -261,8 +264,8 @@ function Results({ slug, cat }) {
   // keep the URL shareable without a navigation
   useEffect(() => {
     const qs = filtersToQuery(filters, { q: query, sort: sort !== "recommended" ? sort : "" });
-    window.history.replaceState(window.history.state, "", pathname + qs);
-  }, [filters, sort, query, pathname]);
+    window.history.replaceState(window.history.state, "", window.location.pathname + qs);
+  }, [filters, sort, query]);
 
   useEffect(() => {
     document.documentElement.style.overflow = drawer ? "hidden" : "";
@@ -442,6 +445,7 @@ function ResultsFallback() {
 /* ------------------------------------------------------------------ */
 
 function ExploreMore({ cat }) {
+  const { categoryCount, GROUPS, PRICE_BANDS, valuesOf } = useCatalog();
   const groups = [...GROUPS.map((g) => ({ key: g.key, label: `Sarees by ${g.label.toLowerCase()}`, values: valuesOf(g.key) })), { key: "price", label: "Sarees by price", values: PRICE_BANDS }];
   return (
     <section className="mx-auto max-w-[1500px] px-5 pb-10 sm:px-10">
@@ -472,6 +476,7 @@ function ExploreMore({ cat }) {
 }
 
 export default function CollectionView({ slug = null, search = false }) {
+  const { PRODUCTS, getCategory, productsIn } = useCatalog();
   const cat = slug ? getCategory(slug) : null;
   const count = slug ? productsIn(slug).length : PRODUCTS.length;
   return (

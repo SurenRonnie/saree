@@ -7,12 +7,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { categoryCount, getCategory, productsIn } from "@/lib/products";
-import { PRICE_BANDS, groupOf, valuesOf } from "@/lib/taxonomy";
-import { sortProducts } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
 import ProductCard from "@/components/product/ProductCard";
 import Reveal, { LineReveal } from "@/components/ui/Reveal";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 const RINGS = [
   ["#c9a14e", "#f6e3a8"],
@@ -66,6 +63,7 @@ function Scroller({ children, className = "" }) {
 
 /* 1 · Saree types as jewel-ringed circles, right under the hero */
 export function ShopByType() {
+  const { categoryCount, getCategory, groupOf, valuesOf } = useCatalog();
   const types = valuesOf("type").filter((v) => categoryCount(v.slug));
   return (
     <section className="bg-paper pb-14 pt-14 sm:pt-16">
@@ -105,6 +103,7 @@ export function ShopByType() {
 
 /* 2 · Curated collections as a tabbed product row */
 export function CollectionTabs() {
+  const { categoryCount, getCategory, productsIn, valuesOf, sortProducts } = useCatalog();
   const tabs = valuesOf("collection").filter((v) => categoryCount(v.slug));
   const [tab, setTab] = useState(tabs[0].slug);
   const sort = tab === "new-arrivals" ? "new" : tab === "best-sellers" ? "popular" : tab === "sale" ? "discount" : "recommended";
@@ -147,6 +146,7 @@ export function CollectionTabs() {
 
 /* 3 · Occasions as colour-washed tiles */
 export function OccasionGrid() {
+  const { categoryCount, getCategory, valuesOf } = useCatalog();
   const occ = valuesOf("occasion");
   return (
     <section className="bg-paper py-20 sm:py-28">
@@ -187,6 +187,7 @@ export function OccasionGrid() {
 
 /* 4 · Budget band — every price point, one glance */
 export function PriceBand() {
+  const { productsIn, PRICE_BANDS, sortProducts, SITE } = useCatalog();
   return (
     <section className="relative overflow-hidden py-20 sm:py-24" style={{ background: "linear-gradient(120deg,#f6b734 0%,#f39a1e 45%,#e2761a 100%)" }}>
       <div className="pointer-events-none absolute inset-0 opacity-[0.18]" style={{ backgroundImage: "radial-gradient(#5a2a06 1px, transparent 1.2px)", backgroundSize: "18px 18px" }} />
@@ -243,6 +244,7 @@ export function PriceBand() {
 
 /* 5 · Colour orbs + fabric index */
 export function ColourFabric() {
+  const { categoryCount, groupOf, valuesOf } = useCatalog();
   const fabrics = groupOf("material").sections.map((s) => ({ ...s, values: s.values.filter((v) => categoryCount(v.slug)) })).filter((s) => s.values.length);
   return (
     <section className="bg-paper py-20 sm:py-28">
@@ -304,6 +306,7 @@ export function ColourFabric() {
 
 /* 6 · Trust strip */
 export function TrustStrip() {
+  const { SITE } = useCatalog();
   const items = [
     ["Cash on Delivery", "Pay when it reaches you", "M4 7h16v10H4zM4 11h16"],
     ["Silk Mark certified", "Purity tag on every silk", "M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z"],

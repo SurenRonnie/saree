@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import SareeRail from "@/components/product/SareeRail";
-import { PRODUCTS } from "@/lib/products";
-
+import { useCatalog } from "@/components/providers/CatalogProvider";
 export default function RailSection() {
+  const { PRODUCTS } = useCatalog();
   return (
     <section className="bg-ivory">
       <SareeRail

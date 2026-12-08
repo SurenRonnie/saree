@@ -2,25 +2,27 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useRoutePath } from "@/components/providers/RoutePath";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ANNOUNCEMENTS, SITE } from "@/lib/site";
-import { CATEGORIES, categoryCount, getCategory, PRODUCTS, productsIn } from "@/lib/products";
-import { GROUPS, PRICE_BANDS, groupOf, valuesOf } from "@/lib/taxonomy";
-import { searchCategories, searchProducts } from "@/lib/catalog";
 import { formatINR } from "@/lib/format";
 import { useStore } from "@/components/providers/StoreProvider";
 import { useLenis } from "@/components/providers/SmoothScroll";
+import { useCatalog } from "@/components/providers/CatalogProvider";
 
 const POPULAR = ["Kanjivaram", "Bridal", "Banarasi", "Georgette", "Red", "Organza", "Under ₹2,999", "Party wear"];
 
 function Announcement() {
+  const { ANNOUNCEMENTS } = useCatalog();
   const [i, setI] = useState(0);
+  const n = ANNOUNCEMENTS.length;
   useEffect(() => {
-    const id = setInterval(() => setI((n) => (n + 1) % ANNOUNCEMENTS.length), 3800);
+    if (n < 2) return;
+    const id = setInterval(() => setI((x) => (x + 1) % n), 3800);
     return () => clearInterval(id);
-  }, []);
+  }, [n]);
+  if (!n) return <div className="h-9 bg-maroon" aria-hidden />;
   return (
     <div className="relative z-[60] flex h-9 items-center justify-center overflow-hidden bg-maroon text-ivory">
       <AnimatePresence mode="popLayout" initial={false}>
@@ -33,7 +35,7 @@ function Announcement() {
           className="text-[10.5px] font-medium uppercase tracking-[0.28em]"
         >
           <span className="mr-2 text-gold">✦</span>
-          {ANNOUNCEMENTS[i]}
+          {ANNOUNCEMENTS[i % n]}
         </motion.p>
       </AnimatePresence>
     </div>
@@ -41,6 +43,7 @@ function Announcement() {
 }
 
 function Logo({ className = "" }) {
+  const { SITE } = useCatalog();
   return (
     <Link href="/" className={`group flex flex-col items-center leading-none ${className}`} aria-label={`${SITE.name} home`}>
       <span className="font-display text-[26px] font-medium uppercase tracking-[0.38em] text-maroon sm:text-[30px]">{SITE.name}</span>
@@ -87,6 +90,7 @@ function Count({ n }) {
 }
 
 function ColumnsPanel({ groupKey, onClose }) {
+  const { categoryCount, getCategory, groupOf } = useCatalog();
   const g = groupOf(groupKey);
   const first = g.sections[0].values.find((v) => categoryCount(v.slug)) || g.sections[0].values[0];
   const [hover, setHover] = useState(first.slug);
@@ -139,6 +143,7 @@ function ColumnsPanel({ groupKey, onClose }) {
 }
 
 function OccasionPanel({ onClose }) {
+  const { categoryCount, getCategory, valuesOf } = useCatalog();
   return (
     <div className="grid grid-cols-5 gap-3">
       {valuesOf("occasion").map((v) => {
@@ -161,6 +166,7 @@ function OccasionPanel({ onClose }) {
 }
 
 function ColourPanel({ onClose }) {
+  const { categoryCount, valuesOf } = useCatalog();
   return (
     <div className="flex flex-wrap justify-center gap-x-2 gap-y-5 xl:flex-nowrap xl:justify-between">
       {valuesOf("colour").map((v) => (
@@ -178,6 +184,7 @@ function ColourPanel({ onClose }) {
 }
 
 function PricePanel({ onClose }) {
+  const { productsIn, PRICE_BANDS } = useCatalog();
   return (
     <div className="grid grid-cols-5 gap-3">
       {PRICE_BANDS.map((b) => {
@@ -202,6 +209,7 @@ function PricePanel({ onClose }) {
 }
 
 function CollectionPanel({ onClose }) {
+  const { categoryCount, getCategory, valuesOf } = useCatalog();
   return (
     <div className="grid grid-cols-7 gap-3">
       {valuesOf("collection").map((v) => {
@@ -263,6 +271,7 @@ function MegaPanel({ item, onClose }) {
 /* ------------------------------------------------------------------ */
 
 function SearchResults({ q, onPick, compact = false }) {
+  const { PRODUCTS, searchCategories, searchProducts } = useCatalog();
   const cats = q.trim() ? searchCategories(q, compact ? 5 : 8) : [];
   const products = q.trim() ? searchProducts(q).slice(0, compact ? 5 : 8) : PRODUCTS.filter((p) => p.collection.includes("trending")).slice(0, compact ? 4 : 8);
   const total = q.trim() ? searchProducts(q).length : 0;
@@ -455,6 +464,7 @@ const QUICK = [
 ];
 
 function MobileMenu({ open, onClose }) {
+  const { CATEGORIES, categoryCount, GROUPS, PRICE_BANDS, valuesOf } = useCatalog();
   const [section, setSection] = useState("type");
   return (
     <AnimatePresence>
@@ -554,7 +564,7 @@ function MobileMenu({ open, onClose }) {
 /* ------------------------------------------------------------------ */
 
 export default function Header() {
-  const pathname = usePathname();
+  const pathname = useRoutePath();
   const lenis = useLenis();
   const { totals, wishlist, setDrawerOpen, cartBump, cartIconRef, hydrated } = useStore();
   const [hidden, setHidden] = useState(false);

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "@/components/providers/RoutePath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,8 +13,9 @@ export const useLenis = () => useContext(LenisContext);
 
 export function SmoothScroll({ children }) {
   const [lenis, setLenis] = useState(null);
-  const pathname = usePathname();
+  const pathname = useRoutePath();
   const ref = useRef(null);
+  const lastPath = useRef(null);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,7 +41,10 @@ export function SmoothScroll({ children }) {
 
   // New page → jump to top & recompute triggers once layout settles.
   useEffect(() => {
-    ref.current?.scrollTo(0, { immediate: true, force: true });
+    if (!pathname) return;
+    const first = lastPath.current === null;
+    lastPath.current = pathname;
+    if (!first) ref.current?.scrollTo(0, { immediate: true, force: true });
     const id = setTimeout(() => ScrollTrigger.refresh(), 350);
     return () => clearTimeout(id);
   }, [pathname]);

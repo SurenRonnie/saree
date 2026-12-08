@@ -7,8 +7,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import SilkRibbon from "@/components/three/SilkRibbon";
 import { useLenis } from "@/components/providers/SmoothScroll";
-import { SITE } from "@/lib/site";
-
+import { useCatalog } from "@/components/providers/CatalogProvider";
 function Ribbons({ progress }) {
   const [border, ivory] = useTexture(["/textures/border-temple.jpg", "/textures/ivory.jpg"]);
   border.wrapS = border.wrapT = THREE.MirroredRepeatWrapping;
@@ -61,6 +60,7 @@ function Ribbons({ progress }) {
 }
 
 export default function IntroCurtain() {
+  const { SITE } = useCatalog();
   const [show, setShow] = useState(false);
   const [done, setDone] = useState(false);
   const root = useRef(null);
