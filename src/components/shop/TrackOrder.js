@@ -120,6 +120,14 @@ export default function TrackOrder() {
               {found.trackingNumber ? (
                 <p className="mt-6 text-sm text-ink-60">
                   {found.courier || "Courier"} tracking number: <span className="font-semibold text-maroon">{found.trackingNumber}</span>
+                  {found.trackingUrl ? (
+                    <>
+                      {" · "}
+                      <a href={found.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-maroon underline underline-offset-2">
+                        Track shipment
+                      </a>
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </div>

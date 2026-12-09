@@ -558,6 +558,27 @@ Notes:
 - **Rollback switches the code only.** Database migrations are not undone. Fix forward if a migration was the problem.
 - **Run only one app instance.** Never scale PM2 to cluster mode or several instances: admin edits refresh the page cache inside the single running process.
 
+### EkomX integration (Admin → EkomX)
+
+EkomX's seller API is read-only. The store reads orders, shipment tracking and the catalogue from it. Everything (token, base URL, matching, status rules, toggles) is managed in **Admin → EkomX**. The token is stored encrypted in the database, never in `.env`.
+
+One-time server setup (as `deploy`):
+
+1. Add a cron secret to the shared env and reload:
+   `echo "CRON_SECRET=$(openssl rand -hex 32)" >> /var/www/varnam/shared/.env && pm2 reload varnam --update-env`
+2. Make the script executable and schedule it every 15 minutes:
+   `chmod +x /var/www/varnam/current/deploy/ekomx-cron.sh`
+   `(crontab -l 2>/dev/null; echo '*/15 * * * * /var/www/varnam/current/deploy/ekomx-cron.sh >> /var/www/varnam/shared/ekomx-cron.log 2>&1') | crontab -`
+3. Check it: `/var/www/varnam/current/deploy/ekomx-cron.sh` prints `{"skipped":"not connected"} HTTP 200` until a token is added.
+
+In the admin:
+- **Connection & sync:** paste the base URL and the seller token from EkomX → *Verify & connect*. Both scopes should show a tick. Tokens expire after 90 days; the page warns 14 days before.
+- **Matching:** EkomX stores the WooCommerce order id of the orders it imported. Choose whether that id corresponds to our order number or S.No, or link orders by hand (Orders tab or the order page).
+- **Status rules:** IT → Shipped, OFD → Out for delivery, DL → Delivered by default. Moves are forward only.
+- **Catalogue:** compares by SKU; review and apply stock/price changes, or turn on *Apply catalogue on schedule*.
+
+Logs: `tail /var/www/varnam/shared/ekomx-cron.log`. A failed run also shows on the EkomX page under *Last run failed*.
+
 ---
 
 ## Phase 15 — Troubleshooting
