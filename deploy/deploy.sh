@@ -82,7 +82,8 @@ LOW="nice -n 19"
 command -v ionice >/dev/null && LOW="$LOW ionice -c 3"
 cd "$REL"
 log "Installing dependencies"
-$LOW npm ci --no-audit --no-fund
+# --include=dev: NODE_ENV=production would otherwise skip the build tools (Tailwind, Prisma CLI)
+$LOW npm ci --include=dev --no-audit --no-fund
 
 log "Applying database migrations"
 npx prisma migrate deploy
