@@ -139,6 +139,13 @@ You can also use https://dnschecker.org.
 
 ## Phase 3 — Server base setup
 
+> **Shared server (other projects already running)?** Then:
+> - do **not** run `apt upgrade` or reboot without agreeing a window with the other projects;
+> - install only the packages that are missing;
+> - do **not** enable `ufw` if it is currently inactive, since it could block their ports;
+> - never delete existing nginx sites;
+> - check port 3100 and PostgreSQL 5432 first, using `sudo ss -ltnp`.
+
 Log in as `malgotech`, which needs sudo.
 
 ### 3.1 Check the machine
@@ -335,20 +342,22 @@ Everything entered in the admin so far (52 sarees, categories, banners, settings
 Before exporting, check the admin for test orders, reviews or messages and delete them.
 ```powershell
 cd D:\Surendar\saree\web
-docker exec varnam-db pg_dump -U varnam -d varnam -Fc -f /tmp/varnam.dump
-docker cp varnam-db:/tmp/varnam.dump .\varnam.dump
-scp .\varnam.dump malgotech@103.181.21.150:/tmp/varnam.dump
+# plain SQL: restores into any PostgreSQL 14/15/16 (Ubuntu 22.04 ships 14)
+docker exec varnam-db pg_dump -U varnam -d varnam --format=plain --no-owner --no-privileges --no-comments -f /tmp/varnam.sql
+docker cp varnam-db:/tmp/varnam.sql .\varnam.sql
+scp .\varnam.sql malgotech@103.181.21.150:/tmp/varnam.sql
 scp -r .\storage\uploads malgotech@103.181.21.150:/tmp/varnam-uploads
-Remove-Item .\varnam.dump
+Remove-Item .\varnam.sql
 ```
 
 ### 8.2 On the server (as `malgotech`)
+Restore **as the `varnam` user** so it owns every table. It asks for the DB password from Phase 5.
 ```bash
-sudo -u postgres pg_restore --no-owner --role=varnam -d varnam /tmp/varnam.dump
+psql -h 127.0.0.1 -U varnam -d varnam -v ON_ERROR_STOP=1 -q -f /tmp/varnam.sql
 sudo cp -r /tmp/varnam-uploads/. /var/www/varnam/shared/uploads/
 sudo chown -R deploy:deploy /var/www/varnam/shared/uploads
-sudo -u postgres psql -d varnam -c 'select count(*) as products from "Product";'   # expect 52
-sudo rm -rf /tmp/varnam.dump /tmp/varnam-uploads
+psql -h 127.0.0.1 -U varnam -d varnam -c 'select count(*) as products from "Product";'   # expect 52
+rm -f /tmp/varnam.sql; sudo rm -rf /tmp/varnam-uploads
 ```
 
 After this, the admin login on the live site is **the same email and password as on the local admin**.
@@ -392,7 +401,7 @@ server {
     location / { return 200 "Varnam - setting up\n"; }
 }
 EOF
-sudo rm -f /etc/nginx/sites-enabled/default
+# (never delete sites-enabled/default on a shared server — other projects may use it)
 sudo ln -sf /etc/nginx/sites-available/varnam-bootstrap.conf /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 ```
@@ -525,7 +534,7 @@ bash /var/www/varnam/current/deploy/backup.sh
 
 To restore a database backup (this overwrites the live data):
 ```bash
-sudo -u postgres pg_restore --clean --if-exists --no-owner --role=varnam -d varnam /var/www/varnam/backups/db-YYYYMMDD-HHMM.dump
+pg_restore --clean --if-exists --no-owner -h 127.0.0.1 -U varnam -d varnam /var/www/varnam/backups/db-YYYYMMDD-HHMM.dump
 ```
 
 ---

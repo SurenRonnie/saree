@@ -76,15 +76,19 @@ cleanup_failed() { log "Deploy failed — the live site was NOT changed"; rm -rf
 trap cleanup_failed ERR
 
 # ── 2. install & build (the live site keeps running meanwhile) ──────────────
+# The server is shared with other projects: build at the lowest CPU and disk priority
+# so their sites stay responsive (the build peaks at about 1.7 GB of memory).
+LOW="nice -n 19"
+command -v ionice >/dev/null && LOW="$LOW ionice -c 3"
 cd "$REL"
 log "Installing dependencies"
-npm ci --no-audit --no-fund
+$LOW npm ci --no-audit --no-fund
 
 log "Applying database migrations"
 npx prisma migrate deploy
 
 log "Building"
-npm run build
+$LOW npm run build
 
 # ── 3. switch & reload ──────────────────────────────────────────────────────
 trap - ERR
