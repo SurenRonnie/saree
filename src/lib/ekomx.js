@@ -427,7 +427,7 @@ export async function previewProducts() {
       if (cfg.syncPrice && price !== null && price > 0 && price !== l.price) changes.price = { from: l.price, to: price };
       if (cfg.syncStock && r.stock !== null && Number.isInteger(r.stock) && r.stock >= 0 && r.stock !== l.stock) changes.stock = { from: l.stock, to: r.stock };
     }
-    rows.push({ sku: r.sku, ekomx: { id: r.id, name: r.name, price, stock: r.stock }, local: l ? { id: l.id, name: l.name, price: l.price, stock: l.stock, status: l.status } : null, changes });
+    rows.push({ sku: r.sku, ekomx: { id: r.id, name: r.name, price, stock: r.stock }, local: l ? { id: l.id, slug: l.slug, name: l.name, price: l.price, stock: l.stock, status: l.status } : null, changes });
   }
   const storeOnly = local.filter((p) => !remoteSkus.has(normSku(p.sku))).map((p) => ({ id: p.id, sku: p.sku, name: p.name, status: p.status }));
   return {
@@ -444,6 +444,7 @@ export async function applyProducts({ skus } = {}) {
   const pv = await previewProducts();
   const only = skus?.length ? new Set(skus.map(normSku)) : null;
   let updated = 0;
+  const slugs = [];
   for (const r of pv.rows) {
     if (!r.local || !Object.keys(r.changes).length || (only && !only.has(normSku(r.sku)))) continue;
     const data = {};
@@ -454,9 +455,10 @@ export async function applyProducts({ skus } = {}) {
     }
     if (r.changes.stock) data.stock = r.changes.stock.to;
     await db.product.update({ where: { id: r.local.id }, data });
+    slugs.push(r.local.slug);
     updated++;
   }
-  if (updated) revalidateCatalog();
+  if (updated) revalidateCatalog(slugs);
   await saveEkomxConfig({ lastProductSync: new Date().toISOString() });
   return { updated, totals: pv.totals };
 }

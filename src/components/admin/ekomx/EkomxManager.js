@@ -199,7 +199,7 @@ function Connection({ st, setSt, isAdmin }) {
           <fieldset disabled={!isAdmin} className="space-y-5">
             <Field label="Match EkomX orders to store orders by" hint="EkomX keeps the WooCommerce order id of orders it imported. Choose which of our order fields that id corresponds to. Orders can also be linked by hand on the Orders tab.">
               <select className="a-input" value={cfg.matchBy} onChange={(e) => setCfg((c) => ({ ...c, matchBy: e.target.value }))}>
-                <option value="orderNumber">Order number (e.g. VN…)</option>
+                <option value="orderNumber">Order number</option>
                 <option value="serialNo">S.No (running number)</option>
                 <option value="none">Don&apos;t match automatically — manual links only</option>
               </select>
