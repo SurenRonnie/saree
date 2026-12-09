@@ -7,7 +7,10 @@ module.exports = {
       name: "varnam",
       cwd: "/var/www/varnam/current",
       script: "node_modules/next/dist/bin/next",
-      args: "start -p 3100 -H 127.0.0.1",
+      // No -H 127.0.0.1: with an explicit host, Next treats the proxy's internal rewrites
+      // (admin.varnamsaree.com/login → /admin/login) as external URLs and they fail with 500.
+      // Port 3100 stays private: ufw only allows SSH, 80 and 443; nginx proxies to 127.0.0.1:3100.
+      args: "start -p 3100",
       exec_mode: "fork",
       instances: 1,
       env: { NODE_ENV: "production" },
