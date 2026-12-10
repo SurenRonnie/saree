@@ -5,7 +5,7 @@ import { MAT_SAREES } from "./sarees-mat.mjs";
 
 const FABRIC = {
   "pure-silk": "Pure Silk", cotton: "Cotton", "cotton-silk": "Cotton Silk", "art-silk": "Art Silk", "soft-silk": "Soft Silk",
-  chiffon: "Chiffon", georgette: "Georgette", organza: "Organza", linen: "Linen", satin: "Satin",
+  chiffon: "Chiffon", georgette: "Georgette", organza: "Organza", linen: "Linen", satin: "Satin", crepe: "Crepe", tissue: "Tissue",
 };
 const CARE = {
   "pure-silk": "Dry clean only",
@@ -18,6 +18,8 @@ const CARE = {
   georgette: "Dry clean only",
   organza: "Dry clean only",
   satin: "Dry clean only",
+  crepe: "Dry clean only",
+  tissue: "Dry clean only",
 };
 const FEEL = {
   "pure-silk": "Pure silk has a natural lustre and a substantial, rich drape that holds its pleats beautifully.",
@@ -30,6 +32,8 @@ const FEEL = {
   georgette: "Georgette is light and fluid with a soft, slightly grainy texture that drapes easily.",
   organza: "Organza is sheer and crisp, holding its shape for a structured, airy drape.",
   satin: "Satin has a smooth, glossy face and a fluid fall.",
+  crepe: "Crepe has a soft, slightly crinkled texture that drapes fluidly and resists creasing.",
+  tissue: "Tissue is woven with metallic zari threads, giving the whole saree a light, shimmering finish.",
 };
 const OCC = { "party-wear": "parties", "office-wear": "the office", "casual-wear": "casual outings", "daily-wear": "everyday wear", traditional: "temple visits and family functions", festive: "festivals", wedding: "weddings", reception: "receptions", engagement: "engagements" };
 const occasionText = (o) => {

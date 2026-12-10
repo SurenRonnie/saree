@@ -94,4 +94,22 @@ export const MAT_SAREES = [
     look: "Midnight-black satin with a slim silver embellished edge — made for cocktail evenings." },
   { id: "MAT-040", n: "Rose Gold Blush Satin Saree", m: ["satin"], t: ["designer"], o: ["party-wear", "reception", "engagement"], c: "pink", shade: "Rose Gold Blush", hex: "#e8b4ae", pat: "Solid", border: "No border", emb: "None", zari: "No zari", fam: "light", p: 2990, mrp: 4990,
     look: "Plain rose-gold blush satin with a soft lustre and a smooth, fluid fall." },
+  // ── Crepe ──
+  { id: "MAT-041", n: "Wine Berry Pure Crepe Saree", m: ["crepe"], t: ["zari-work"], o: ["festive", "party-wear", "office-wear"], c: "maroon", shade: "Wine Berry", hex: "#6a1838", pat: "Solid", border: "Zari border", emb: "Tested zari", zari: "Gold zari border and pallu", fam: "light", p: 4490, mrp: 6990,
+    look: "Wine-berry pure crepe with a gold zari border of woven motifs and a richly patterned gold pallu." },
+  { id: "MAT-042", n: "Cobalt Blue Floral Crepe Saree", m: ["crepe"], t: ["designer"], o: ["party-wear", "festive", "office-wear"], c: "blue", shade: "Cobalt Blue", hex: "#24408e", pat: "Floral", border: "Thin border", emb: "None", zari: "Thin gold border", fam: "light", p: 4490, mrp: 6990,
+    look: "Cobalt-blue crepe with graceful botanical florals in gold and ivory sweeping across the pallu and hem, finished with a thin gold border." },
+  { id: "MAT-043", n: "Saffron Gold Pure Crepe Saree", m: ["crepe"], t: ["zari-work"], o: ["festive", "traditional", "party-wear"], c: "yellow", shade: "Saffron Gold", hex: "#e0a21f", pat: "Butta", border: "Zari border", emb: "Tested zari", zari: "Gold zari buttas, border and pallu", fam: "light", p: 4490, mrp: 6990,
+    look: "Saffron-gold pure crepe dotted with small zari buttas, with a gold zari border and a woven gold pallu." },
+  { id: "MAT-044", n: "Forest Green Minimalist Crepe Saree", m: ["crepe"], t: [], o: ["office-wear", "party-wear", "casual-wear"], c: "green", shade: "Forest Green", hex: "#0f4d31", pat: "Solid", border: "Thin border", emb: "None", zari: "Slim gold border", fam: "light", p: 3990, mrp: 5990,
+    look: "A clean forest-green crepe with only a slim gold border — minimal, modern and easy to style." },
+  // ── Tissue ──
+  { id: "MAT-045", n: "Molten Gold Zari Tissue Saree", m: ["tissue"], t: ["zari-work"], o: ["wedding", "festive", "reception"], c: "gold", shade: "Molten Gold", hex: "#d4b25a", pat: "Solid", border: "Zari border", emb: "Tested zari", zari: "Gold zari border and woven pallu", fam: "banarasi", p: 9490, mrp: 12490,
+    look: "Shimmering molten-gold tissue with a woven gold zari border and a richly patterned pallu with tassels." },
+  { id: "MAT-046", n: "Rose Gold Shimmer Tissue Saree", m: ["tissue"], t: ["zari-work"], o: ["wedding", "reception", "festive"], c: "pink", shade: "Rose Gold", hex: "#d79a92", pat: "Solid", border: "Zari border", emb: "Tested zari", zari: "Gold zari border and pallu", fam: "banarasi", p: 9490, mrp: 12490,
+    look: "Rose-gold tissue with a soft metallic shimmer, a gold zari border of woven motifs and a matching zari pallu." },
+  { id: "MAT-047", n: "Silver Champagne Tissue Saree", m: ["tissue"], t: ["embroidery"], o: ["reception", "engagement", "party-wear"], c: "beige", shade: "Silver Champagne", hex: "#d9d3c4", pat: "Solid", border: "Scallop border", emb: "Embroidery", zari: "Silver-tone scalloped embroidered border", fam: "banarasi", p: 9490, mrp: 12490,
+    look: "Silver-champagne tissue with a gentle sheen, finished with a scalloped embroidered border in silver tones." },
+  { id: "MAT-048", n: "Bronze Copper Antique Tissue Saree", m: ["tissue"], t: ["zari-work"], o: ["wedding", "festive", "reception"], c: "gold", shade: "Bronze Copper", hex: "#a8603a", pat: "Solid", border: "Zari border", emb: "Tested zari", zari: "Antique gold zari border and pallu", fam: "banarasi", p: 9490, mrp: 12490,
+    look: "Bronze-copper tissue with an antique gold zari border and a heavy woven pallu finished with tassels." },
 ];
