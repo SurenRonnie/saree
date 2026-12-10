@@ -31,6 +31,8 @@ function toStorefront(p) {
     hanger: images[0] || "/images/photos/cat-kanchipuram.webp",
     images: images.length ? images : ["/images/photos/cat-kanchipuram.webp"],
     alts: p.images.map((i) => i.alt || p.name),
+    /** cover image is an AI-rendered illustration, not a photo of the actual piece */
+    aiImage: Boolean(p.images[0]?.aiImage),
     focus: p.focus || "50% 25%",
     category: p.category || p.type[0] || null,
     family: p.family || "silk",
@@ -85,7 +87,7 @@ async function loadStoreData() {
     db.product.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
-      include: { images: { orderBy: { position: "asc" }, select: { url: true, alt: true } } },
+      include: { images: { orderBy: { position: "asc" }, select: { url: true, alt: true, aiImage: true } } },
     }),
     db.category.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     db.banner.findMany({

@@ -185,6 +185,8 @@ model ProductImage {
   height    Int?
   blurData  String?
   position  Int     @default(0)
+  /// AI-rendered illustration (not a photo of the actual piece) — the storefront shows a note
+  aiImage   Boolean @default(false)
 
   @@index([productId, position])
 }

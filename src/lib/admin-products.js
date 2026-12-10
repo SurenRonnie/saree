@@ -164,6 +164,7 @@ export const imageInput = z.object({
   width: optInt,
   height: optInt,
   blurData: optStr(4000),
+  aiImage: z.boolean().optional(),
 });
 
 export const productInput = z
@@ -278,6 +279,7 @@ export async function saveProduct(data, id) {
     width: im.width ?? null,
     height: im.height ?? null,
     blurData: im.blurData ?? null,
+    aiImage: Boolean(im.aiImage),
     position: i,
   }));
 

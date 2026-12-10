@@ -198,6 +198,11 @@ export default function ProductView({ initial }) {
                 <p className="absolute bottom-5 left-5 z-10 hidden text-[10px] uppercase tracking-[0.25em] text-ink-60 sm:block">Hover to inspect with the loupe</p>
               </div>
             </div>
+            {p.aiImage ? (
+              <p className="mt-3 text-[12px] leading-relaxed text-ink-60">
+                Image for illustration only. The colour, motifs and drape of the saree you receive may vary slightly.
+              </p>
+            ) : null}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {VIEWS.map((v) => (
                 <button

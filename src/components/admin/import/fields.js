@@ -46,6 +46,7 @@ export const IMPORT_FIELDS = [
   { key: "seoTitle", label: "SEO title", group: "Copy", syn: ["meta title", "page title"] },
   { key: "seoDesc", label: "SEO description", group: "Copy", syn: ["seo description", "meta description", "meta desc"] },
   { key: "images", label: "Images (| URLs)", group: "Media & flags", syn: ["image", "image urls", "image url", "image src", "photos", "pictures", "photo", "img"] },
+  { key: "aiImages", label: "AI-generated images (yes/no)", group: "Media & flags", syn: ["ai images", "ai image", "ai generated images", "illustration"] },
   { key: "isFeatured", label: "Featured", group: "Media & flags", syn: ["featured", "is featured"] },
 ];
 

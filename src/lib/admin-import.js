@@ -162,6 +162,7 @@ export function normaliseRow(raw, idx, warnings) {
     else if (r[k]) warnings.push(`Ignored ${k} "${r[k]}" (use yes/no)`);
   }
   out._images = parseList(r.images);
+  out._aiImages = parseBool(r.aiImages) === true;
   return out;
 }
 
@@ -169,7 +170,7 @@ export function normaliseRow(raw, idx, warnings) {
 function existingToInput(p) {
   // drop read-only columns
   const { id, createdAt, updatedAt, ratingAvg, ratingCount, soldCount, viewCount, images, ...rest } = p;
-  return { ...rest, images: images.map((im) => ({ url: im.url, alt: im.alt, width: im.width, height: im.height, blurData: im.blurData })) };
+  return { ...rest, images: images.map((im) => ({ url: im.url, alt: im.alt, width: im.width, height: im.height, blurData: im.blurData, aiImage: im.aiImage })) };
 }
 
 async function resolveImages(urls, { download }, warnings) {
@@ -208,7 +209,7 @@ export async function importRow(raw, options, ctx) {
   try {
     ctx.idx ||= await loadCategoryIndex();
     const row = normaliseRow(raw, ctx.idx, warnings);
-    const { _images, ...provided } = row;
+    const { _images, _aiImages, ...provided } = row;
 
     let existing = null;
     if (provided.sku) {
@@ -227,7 +228,7 @@ export async function importRow(raw, options, ctx) {
     const data = existing ? { ...existingToInput(existing), ...provided } : { status: options.defaultStatus || "DRAFT", ...provided };
     if (_images.length) {
       const imgs = await resolveImages(_images, { download: options.downloadImages }, warnings);
-      if (imgs.length) data.images = imgs;
+      if (imgs.length) data.images = row._aiImages ? imgs.map((im) => ({ ...im, aiImage: true })) : imgs;
     }
     if (!data.images) data.images = [];
 
