@@ -91,6 +91,22 @@ npx prisma migrate deploy
 log "Building"
 $LOW npm run build
 
+# Optimised images (/_next/image) are cached in .next/cache/images. Keep that cache in
+# shared/ so it survives deploys — otherwise every deploy throws it away and the first
+# shoppers wait while every product photo is re-encoded. It is emptied only when the
+# image settings or the site's own pictures (public/) change, or if it grows past 2 GB.
+IMG_CACHE="$APP_DIR/shared/image-cache"
+mkdir -p "$IMG_CACHE"
+LIVE_SHA=$(cat "$(readlink -f "$APP_DIR/current" 2>/dev/null)/REVISION" 2>/dev/null || true)
+if [ -z "$LIVE_SHA" ] || ! git -C "$APP_DIR/repo.git" diff --quiet "$LIVE_SHA" "$SHA" -- public next.config.mjs 2>/dev/null \
+   || [ "$(du -sm "$IMG_CACHE" | cut -f1)" -gt 2048 ]; then
+  log "Clearing the optimised-image cache"
+  find "$IMG_CACHE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+fi
+mkdir -p "$REL/.next/cache"
+rm -rf "$REL/.next/cache/images"
+ln -sfn "$IMG_CACHE" "$REL/.next/cache/images"
+
 # ── 3. switch & reload ──────────────────────────────────────────────────────
 trap - ERR
 PREV=$(readlink -f "$APP_DIR/current" 2>/dev/null || true)
@@ -110,3 +126,9 @@ fi
 # ── 4. keep the last $KEEP releases ─────────────────────────────────────────
 ls -1dt "$APP_DIR"/releases/*/ | tail -n +$((KEEP + 1)) | xargs -r rm -rf
 log "Deployed $SHORT ✔"
+
+# Pre-build the optimised images in the background (one at a time, so the site stays fast).
+# Log: /var/www/varnam/shared/warm-images.log
+nohup nice -n 19 node "$REL/deploy/warm-images.mjs" "${SITE_URL:-https://varnamsaree.com}" \
+  > "$APP_DIR/shared/warm-images.log" 2>&1 < /dev/null &
+log "Image warm-up started in the background (log: $APP_DIR/shared/warm-images.log)"

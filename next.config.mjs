@@ -4,7 +4,17 @@ const nextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF takes ~10x more CPU to encode, and on the shared VPS a page of
+    // first-time (uncached) AVIF variants took 20–50 s per image, queueing every request
+    // behind it. WebP is nearly as small and encodes in a fraction of the time.
+    formats: ["image/webp"],
+    // Fewer widths = fewer variants to encode and better cache reuse. Nothing on the
+    // site is wider than a full-HD screen, so 2048/3840 only cost CPU.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [32, 48, 64, 96, 128, 256, 384],
+    // Keep optimised images for 7 days (browser + server). Stale entries are re-checked
+    // cheaply against the source file's ETag, so changed photos still refresh.
+    minimumCacheTTL: 604800,
     // admin uploads live on Vercel Blob in production (local dev serves them from /uploads)
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
   },
