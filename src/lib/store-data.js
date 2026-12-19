@@ -83,7 +83,7 @@ async function loadStoreData() {
   cacheTag("store");
   cacheLife("hours"); // hourly refresh also starts/ends scheduled banners on time
   const now = new Date();
-  const [products, categories, banners, reviews, settings, aiOn] = await Promise.all([
+  const [products, categories, banners, reviews, settings, aiOn, shopperRatings] = await Promise.all([
     db.product.findMany({
       where: { status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
@@ -105,7 +105,10 @@ async function loadStoreData() {
     }),
     getSettings(),
     aiEnabled().catch(() => false),
+    // Ratings for Google: shopper reviews only. The sample reviews from the seed are "verified" without a customer.
+    db.review.groupBy({ by: ["productId"], where: { status: "APPROVED", NOT: { verified: true, customerId: null } }, _avg: { rating: true }, _count: { _all: true } }),
   ]);
+  const shopperRating = new Map(shopperRatings.map((r) => [r.productId, { value: Math.round(r._avg.rating * 10) / 10, count: r._count._all }]));
 
   const groups = GROUP_META.map((g) => {
     const rows = categories.filter((c) => c.group === g.key);
@@ -138,7 +141,7 @@ async function loadStoreData() {
   const priceBands = (settings.catalog?.priceBands || []).map((b) => ({ ...b, max: b.max == null ? Infinity : b.max }));
 
   return {
-    products: products.map(toStorefront),
+    products: products.map((p) => ({ ...toStorefront(p), shopperRating: shopperRating.get(p.id) || null })),
     groups,
     featured,
     priceBands,

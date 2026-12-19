@@ -1,5 +1,6 @@
 import OrderSuccess from "@/components/shop/OrderSuccess";
-export const metadata = { title: "Order Confirmed" };
+import { privateMeta } from "@/lib/seo";
+export const metadata = privateMeta("Order Confirmed");
 export default function OrderSuccessPage() {
   return <OrderSuccess />;
 }

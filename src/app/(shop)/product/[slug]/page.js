@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/store-data";
 import ProductView from "@/components/product/ProductView";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbLd, pageMeta, productLd } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const { PRODUCTS } = await getCatalog();
@@ -13,18 +15,23 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = (await getCatalog()).getProduct(slug);
   if (!p) return {};
-  return {
-    title: p.seoTitle || `${p.name} — ${[p.color, p.fabricType].filter(Boolean).join(" ")} Saree`,
-    description: p.seoDesc || p.shortDescription || p.description.slice(0, 160),
-    openGraph: { images: [p.hanger] },
-  };
+  // long names were cut with "…" when the SEO title was generated; the full name reads better in Google
+  const title = p.seoTitle && !p.seoTitle.endsWith("…") ? p.seoTitle : p.name;
+  return pageMeta({ title, description: p.seoDesc || p.shortDescription || p.description.slice(0, 160), path: `/product/${p.slug}`, image: p.hanger });
 }
 
 async function ProductContent({ params }) {
   const { slug } = await params;
-  const p = (await getCatalog()).getProduct(slug);
+  const { getProduct, getCategory, labelOf, SITE } = await getCatalog();
+  const p = getProduct(slug);
   if (!p) notFound();
-  return <ProductView key={p.slug} initial={p} />;
+  const cat = getCategory(p.category);
+  return (
+    <>
+      <JsonLd data={[productLd(p, SITE, labelOf), breadcrumbLd([["Home", "/"], ["Sarees", "/collections"], ...(cat ? [[cat.name, `/collections/${cat.slug}`]] : []), [p.name, `/product/${p.slug}`]])]} />
+      <ProductView key={p.slug} initial={p} />
+    </>
+  );
 }
 
 function ProductSkeleton() {

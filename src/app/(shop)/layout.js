@@ -9,6 +9,9 @@ import Toast from "@/components/layout/Toast";
 import IntroCurtain from "@/components/layout/IntroCurtain";
 import Concierge from "@/components/ai/Concierge";
 import { getStoreData } from "@/lib/store-data";
+import { DEFAULT_SETTINGS } from "@/lib/settings";
+import { storeLd } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
 import { Suspense } from "react";
 import { PathnameSync } from "@/components/providers/RoutePath";
 
@@ -16,6 +19,7 @@ export default async function ShopLayout({ children }) {
   const data = await getStoreData();
   return (
     <CatalogProvider data={data}>
+      <JsonLd data={storeLd(data.site, DEFAULT_SETTINGS.store)} />
       <StoreProvider>
         <SmoothScroll>
           <Suspense fallback={null}>

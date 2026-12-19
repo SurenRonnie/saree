@@ -58,8 +58,9 @@ export default function Footer() {
         </div>
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="font-display text-5xl uppercase tracking-[0.3em] text-gold">{SITE.name}</p>
-            <p className="mt-2 text-[10px] uppercase tracking-[0.4em] text-ivory/60">{SITE.established}</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
+            <img src="/brand/varnam-logo-horizontal-light.svg" alt="Varnam Sarees" width={895} height={200} loading="lazy" className="h-auto w-[260px] sm:w-[320px]" />
+            <p className="mt-4 text-[10px] uppercase tracking-[0.4em] text-ivory/60">{SITE.established}</p>
             <p className="mt-6 max-w-md font-display text-2xl italic leading-snug text-ivory/90">
               Six yards of memory, woven by hands that learned from their mothers.
             </p>

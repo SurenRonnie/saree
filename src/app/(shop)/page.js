@@ -9,13 +9,21 @@ import ShadeSelector from "@/components/home/ShadeSelector";
 import Reviews from "@/components/home/Reviews";
 import HeirloomCTA from "@/components/home/HeirloomCTA";
 import PromoBands from "@/components/home/PromoBands";
-import { ColourFabric, CollectionTabs, OccasionGrid, PriceBand, ShopByType, TrustStrip } from "@/components/home/Discover";
+import { ColourFabric, CollectionTabs, OccasionGrid, PriceBand, TrustStrip } from "@/components/home/Discover";
+import CategoryTiles from "@/components/home/CategoryTiles";
+import { getSettings } from "@/lib/settings";
+import { pageMeta } from "@/lib/seo";
+
+export async function generateMetadata() {
+  const { seo } = await getSettings();
+  return pageMeta({ title: { absolute: seo.title }, description: seo.description, path: "/", image: seo.ogImage });
+}
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <ShopByType />
+      <CategoryTiles />
       <WeaveMarquee />
       <CollectionTabs />
       <CategoryShowcase />

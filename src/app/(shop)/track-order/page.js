@@ -1,5 +1,6 @@
 import TrackOrder from "@/components/shop/TrackOrder";
-export const metadata = { title: "Track your order" };
+import { privateMeta } from "@/lib/seo";
+export const metadata = privateMeta("Track your order");
 export default function TrackOrderPage() {
   return <TrackOrder />;
 }

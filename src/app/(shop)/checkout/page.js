@@ -1,5 +1,6 @@
 import CheckoutView from "@/components/shop/CheckoutView";
-export const metadata = { title: "Checkout · Cash on Delivery" };
+import { privateMeta } from "@/lib/seo";
+export const metadata = privateMeta("Checkout · Cash on Delivery");
 export default function CheckoutPage() {
   return <CheckoutView />;
 }

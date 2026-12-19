@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCatalog } from "@/lib/store-data";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMeta({
   title: "All Saree Categories — Shop by Type, Fabric, Occasion, Colour & Price",
   description: "Browse every saree category in Surat: Kanjivaram, Banarasi, Paithani, Patola, georgette, organza, tissue, bridal, festive, party wear, every colour and every budget.",
-};
+  path: "/categories",
+});
 
 function Tile({ slug, label, kind, cat }) {
   const { getCategory, categoryCount } = cat;

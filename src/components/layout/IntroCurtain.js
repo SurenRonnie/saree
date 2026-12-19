@@ -116,13 +116,13 @@ export default function IntroCurtain() {
         </Canvas>
       </div>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <h1 className="flex overflow-hidden font-display text-[16vw] font-medium uppercase leading-none tracking-[0.18em] sm:text-[9vw]">
+        <p className="flex overflow-hidden font-display text-[16vw] font-medium uppercase leading-none tracking-[0.18em] sm:text-[9vw]">
           {SITE.name.split("").map((c, i) => (
             <span key={i} data-letter className="inline-block text-foil" style={{ paddingBottom: "0.06em" }}>
               {c}
             </span>
           ))}
-        </h1>
+        </p>
         <div data-rule className="zari-rule mt-4 w-56 origin-center" />
         <p data-sub className="mt-4 text-[10px] font-semibold uppercase tracking-[0.5em] text-gold-600">
           {SITE.tagline}

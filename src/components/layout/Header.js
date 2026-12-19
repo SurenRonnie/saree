@@ -43,15 +43,10 @@ function Announcement() {
 }
 
 function Logo({ className = "" }) {
-  const { SITE } = useCatalog();
   return (
-    <Link href="/" className={`group flex flex-col items-center leading-none ${className}`} aria-label={`${SITE.name} home`}>
-      <span className="font-display text-[26px] font-medium uppercase tracking-[0.38em] text-maroon sm:text-[30px]">{SITE.name}</span>
-      <span className="mt-1 flex items-center gap-2 text-[7.5px] font-semibold uppercase tracking-[0.42em] text-gold-600 sm:text-[8px]">
-        <span className="h-px w-4 bg-gold/70 transition-all duration-500 group-hover:w-7" />
-        {SITE.tagline}
-        <span className="h-px w-4 bg-gold/70 transition-all duration-500 group-hover:w-7" />
-      </span>
+    <Link href="/" className={`group flex flex-col items-center leading-none ${className}`} aria-label="Varnam Sarees home">
+      {/* eslint-disable-next-line @next/next/no-img-element -- static SVG, nothing to optimise */}
+      <img src="/brand/varnam-logo-horizontal.svg" alt="Varnam Sarees" width={895} height={200} className="h-[40px] w-auto max-w-none sm:h-[50px]" />
     </Link>
   );
 }

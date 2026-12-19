@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS = {
     description:
       "Shop sarees online from Surat — Kanjivaram, Banarasi, bridal, georgette, organza, cotton and designer sarees by fabric, occasion, colour and price. Explore every weave in our 3D Saree Studio. Cash on Delivery across India.",
     keywords: "sarees online, kanjivaram saree, banarasi saree, bridal saree, georgette saree, silk saree, surat sarees, cash on delivery sarees",
-    ogImage: "/images/hero/tissue-pedestal.webp",
+    ogImage: "/og-default.jpg",
   },
   home: {
     announcements:

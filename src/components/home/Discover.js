@@ -11,15 +11,6 @@ import ProductCard from "@/components/product/ProductCard";
 import Reveal, { LineReveal } from "@/components/ui/Reveal";
 import { useCatalog } from "@/components/providers/CatalogProvider";
 
-const RINGS = [
-  ["#c9a14e", "#f6e3a8"],
-  ["#b3162c", "#f2a35e"],
-  ["#18734a", "#c9e27a"],
-  ["#1f4fa3", "#9fd0f0"],
-  ["#6b2a86", "#f08ac0"],
-  ["#d7811c", "#ffd36b"],
-];
-
 function SectionHead({ eyebrow, lines, href, cta = "View all", light = false }) {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -58,46 +49,6 @@ function Scroller({ children, className = "" }) {
         </button>
       ))}
     </div>
-  );
-}
-
-/* 1 · Saree types as jewel-ringed circles, right under the hero */
-export function ShopByType() {
-  const { categoryCount, getCategory, groupOf, valuesOf } = useCatalog();
-  const types = valuesOf("type").filter((v) => categoryCount(v.slug));
-  return (
-    <section className="bg-paper pb-14 pt-14 sm:pt-16">
-      <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Shop by saree type</p>
-            <h2 className="mt-2 font-display text-3xl text-maroon sm:text-5xl">Which weave is calling you?</h2>
-          </div>
-          <Link href="/categories#type" className="link-underline shrink-0 text-[11px] font-semibold uppercase tracking-[0.22em] text-maroon">
-            All {groupOf("type").sections.reduce((n, s) => n + s.values.length, 0)} types →
-          </Link>
-        </div>
-        <Scroller className="gap-5 pb-2 sm:gap-7">
-          {types.map((v, i) => {
-            const c = getCategory(v.slug);
-            const [a, b] = RINGS[i % RINGS.length];
-            return (
-              <motion.div key={v.slug} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: (i % 8) * 0.05, ease: [0.22, 1, 0.36, 1] }} className="snap-start">
-                <Link href={`/collections/${v.slug}`} className="group flex w-[104px] flex-col items-center text-center sm:w-[124px]">
-                  <span className="relative block h-[104px] w-[104px] rounded-full p-[3px] transition-transform duration-500 group-hover:-translate-y-1.5 sm:h-[124px] sm:w-[124px]" style={{ background: `conic-gradient(from 210deg, ${a}, ${b}, ${a})` }}>
-                    <span className="relative block h-full w-full overflow-hidden rounded-full bg-ivory ring-[3px] ring-paper">
-                      <Image src={c.image} alt="" fill sizes="124px" className={`transition-transform duration-700 group-hover:scale-110 ${c.imageKind === "hanger" ? "object-contain p-2" : "object-cover"}`} style={{ objectPosition: c.focus }} />
-                    </span>
-                  </span>
-                  <span className="mt-3 font-display text-[17px] leading-tight text-ink group-hover:text-maroon">{v.label}</span>
-                  <span className="text-[10.5px] uppercase tracking-[0.14em] text-ink-60">{categoryCount(v.slug)} styles</span>
-                </Link>
-              </motion.div>
-            );
-          })}
-        </Scroller>
-      </div>
-    </section>
   );
 }
 

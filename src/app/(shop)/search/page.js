@@ -3,7 +3,7 @@ import CollectionView from "@/components/shop/CollectionView";
 
 export const metadata = {
   title: "Search Sarees",
-  robots: { index: false },
+  robots: { index: false, follow: true },
 };
 
 export default function SearchPage() {
