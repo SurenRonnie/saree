@@ -10,7 +10,7 @@ import { SESSION_COOKIE, readToken } from "@/lib/session-token";
  */
 const ADMIN_HOST = (process.env.NEXT_PUBLIC_ADMIN_HOST || "").toLowerCase();
 const isAdminPath = (p) => /^\/admin(\/|$)/.test(p);
-const PASS_THROUGH = /^\/(api|_next|uploads)(\/|$)/;
+const PASS_THROUGH = /^\/(api|_next|uploads|\.well-known)(\/|$)/;
 const HAS_EXTENSION = /\.[a-z0-9]{2,5}$/i;
 
 const hostOf = (req) => (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
@@ -46,7 +46,7 @@ async function guard(req, target, shown, loginPath) {
   const session = await readToken(req.cookies.get(SESSION_COOKIE)?.value);
   if (session && (session.role === "ADMIN" || session.role === "STAFF")) return rewrite();
   const url = new URL(`${originOf(req)}${loginPath}`);
-  url.searchParams.set("next", target);
+  url.searchParams.set("next", `${target}${req.nextUrl.search}`);
   return NextResponse.redirect(url);
 }
 

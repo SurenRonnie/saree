@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Shirt, Sparkles, FileSpreadsheet, Boxes, ShoppingBag, Users, Star, TicketPercent, FolderTree,
-  GalleryHorizontalEnd, Mail, Newspaper, Settings, ScrollText, Plus, Network, ImagePlus,
+  GalleryHorizontalEnd, Mail, Newspaper, Settings, ScrollText, Plus, Network, ImagePlus, PlugZap,
 } from "lucide-react";
 
 /** Sidebar groups. `badge` keys map to counts supplied by the layout. */
@@ -42,6 +42,7 @@ export const NAV = [
     items: [
       { href: "/admin/settings", label: "Settings", icon: Settings },
       { href: "/admin/ekomx", label: "EkomX", icon: Network },
+      { href: "/admin/connectors", label: "AI Connectors", icon: PlugZap },
       { href: "/admin/ai-logs", label: "AI Logs", icon: ScrollText },
     ],
   },
